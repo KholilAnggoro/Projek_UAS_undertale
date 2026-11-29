@@ -506,7 +506,7 @@ values = {"Nyali": 0, "Harapan": 0, "Gema": 0}
 battle_id = 0
 battle_mode = "dodge"
 battle_t = 0
-BATTLE_MAX_FRAMES = 720  # 12 seconds at 60 FPS
+BATTLE_MAX_FRAMES = 1200  # 20 seconds at 60 FPS
 player = pygame.Rect(W // 2 - 10, 385, 20, 22)
 hazards = []
 objective_items = []
@@ -535,7 +535,7 @@ chapter_intro_title = ""
 chapter_intro_sub = ""
 chapter_intro_next = ""
 chapter_intro_t = 0
-CHAPTER_INTRO_DURATION = 165  # ~2.75 detik pada 60 FPS
+CHAPTER_INTRO_DURATION = 240  # ~4 detik pada 60 FPS
 
 
 def reset_typewriter():
@@ -649,7 +649,8 @@ def set_dialog(lines, next_state):
 
 
 def start_battle(number, mode="dodge", after="BATTLE_WIN"):
-    global state, battle_id, battle_mode, battle_t, hazards, player, battle_after, objective_items, objective_count, chaser
+    global state, battle_id, battle_mode, battle_t, hazards, player, battle_after, objective_items, objective_count, chaser, battle_hp
+    battle_hp = 100
     battle_id = number
     battle_mode = mode
     battle_t = 0
@@ -717,32 +718,45 @@ map_hit_cooldown = 0
 map_start_pos = (220, 565)
 map_target_rect = pygame.Rect(0, 0, 36, 52)
 map_reset_flash = 0
-map_random_target = (0, 0)
+map_random_target = (0.0, 0.0)
 map_enemy_walk_timer = 0
+map_chaser_pos_x = 0.0
+map_chaser_pos_y = 0.0
+map_chaser_stuck_timer = 0
 kentongan_obj_img = asset("kentongan_object.png")
 
 
 def on_walkable(x, y):
     if walk_mask is None:
-        return 0 <= x <= MAP_W and 490 <= y <= 590
-    x = int(x)
-    y = int(y)
-    if x < 0 or y < 0 or x >= walk_mask.get_width() or y >= walk_mask.get_height():
+        return 40 <= x <= MAP_W - 40 and 515 <= y <= 585
+    ix = int(round(x))
+    iy = int(round(y))
+    if ix < 0 or iy < 0 or ix >= walk_mask.get_width() or iy >= walk_mask.get_height():
         return False
-    return walk_mask.get_at((x, y))[0] > 0
+    c = walk_mask.get_at((ix, iy))
+    # Pastikan piksel terang (jalan) dan bukan area sawah/gelap
+    return c[0] > 180 and c[1] > 180 and c[2] > 180
 
 
 def player_foot_ok(rect):
-    return on_walkable(rect.centerx, rect.bottom - 3)
+    foot_y = rect.bottom - 2
+    # Cek titik kaki kiri, tengah, dan kanan agar tidak ada bagian kaki yang menginjak sawah
+    return (
+        on_walkable(rect.left + 5, foot_y)
+        and on_walkable(rect.centerx, foot_y)
+        and on_walkable(rect.right - 5, foot_y)
+    )
 
 
 def random_road_point():
-    for _ in range(250):
-        x = random.randrange(80, MAP_W - 80)
-        y = random.randrange(500, 580)
-        if on_walkable(x, y):
-            return (x, y)
-    return (580, 585)
+    for _ in range(400):
+        x = random.uniform(120, MAP_W - 120)
+        y = random.uniform(520, 578)
+        probe = pygame.Rect(0, 0, map_chaser.w, map_chaser.h)
+        probe.center = (int(round(x)), int(round(y)))
+        if player_foot_ok(probe):
+            return (float(probe.centerx), float(probe.centery))
+    return (float(map_start_pos[0]) + 360.0, float(map_start_pos[1]))
 
 
 def start_map(mode="kentongan"):
@@ -766,13 +780,17 @@ def start_map(mode="kentongan"):
         map_message = "Cari 3 paket obat. Musuh bergerak acak—hindari sentuhan!"
         map_start_pos = (180, 545)
         map_obj = None
+        global map_chaser_pos_x, map_chaser_pos_y, map_chaser_stuck_timer
         map_medicine_items = [
-            pygame.Rect(520, 545, 24, 24),
-            pygame.Rect(1050, 545, 24, 24),
-            pygame.Rect(1740, 545, 24, 24),
+            pygame.Rect(520, 548, 24, 24),
+            pygame.Rect(1050, 548, 24, 24),
+            pygame.Rect(1740, 548, 24, 24),
         ]
-        map_chaser.center = (580, 545)
-        map_chaser_dir = random.randrange(4)
+        map_chaser.center = (620, 548)
+        map_chaser_pos_x = float(map_chaser.centerx)
+        map_chaser_pos_y = float(map_chaser.centery)
+        map_chaser_dir = 1
+        map_chaser_stuck_timer = 0
         map_random_target = random_road_point()
     map_player.center = map_start_pos
     map_dir = 0
@@ -1000,12 +1018,12 @@ while running:
             elif state == "MAP_LOSE":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     start_map("medicine")
-
             elif state == "BATTLE_WIN":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     state = battle_after
             elif state == "BATTLE_LOSE":
-                if event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                    battle_hp = 100
                     start_battle(battle_id, battle_mode, battle_after)
             elif state == "DRAFT_MISSING":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
@@ -1066,35 +1084,73 @@ while running:
                     map_medicine_count += 1
                     map_message = f"Paket obat ditemukan {map_medicine_count}/3."
             map_enemy_walk_timer += 1
-            if map_enemy_walk_timer >= random.randint(45, 100):
+            target_x, target_y = map_random_target
+            chase_dx = target_x - map_chaser_pos_x
+            chase_dy = target_y - map_chaser_pos_y
+            dist = math.hypot(chase_dx, chase_dy)
+            if dist < 14.0 or map_enemy_walk_timer >= 150:
                 map_enemy_walk_timer = 0
                 map_random_target = random_road_point()
-            target_x, target_y = map_random_target
-            chase_dx = target_x - map_chaser.centerx
-            chase_dy = target_y - map_chaser.centery
-            if abs(chase_dx) >= abs(chase_dy):
-                map_chaser_dir = 1 if chase_dx > 0 else 3
+                target_x, target_y = map_random_target
+                chase_dx = target_x - map_chaser_pos_x
+                chase_dy = target_y - map_chaser_pos_y
+                dist = math.hypot(chase_dx, chase_dy)
+
+            enemy_speed = 1.5
+            moved = False
+            if dist > 0.5:
+                vx = (chase_dx / dist) * enemy_speed
+                vy = (chase_dy / dist) * enemy_speed
+
+                # Coba gerak horizontal
+                next_x = map_chaser_pos_x + vx
+                test_x = map_chaser.copy()
+                test_x.centerx = int(round(next_x))
+                if player_foot_ok(test_x):
+                    map_chaser_pos_x = next_x
+                    map_chaser.centerx = test_x.centerx
+                    moved = True
+
+                # Coba gerak vertikal
+                next_y = map_chaser_pos_y + vy
+                test_y = map_chaser.copy()
+                test_y.centery = int(round(next_y))
+                if player_foot_ok(test_y):
+                    map_chaser_pos_y = next_y
+                    map_chaser.centery = test_y.centery
+                    moved = True
+
+                # Kunci arah hadap berdasarkan perpindahan aktual agar tidak bolak-balik/muter-muter
+                actual_dx = map_chaser.centerx - test_x.centerx if not player_foot_ok(test_x) else vx
+                actual_dy = map_chaser.centery - test_y.centery if not player_foot_ok(test_y) else vy
+                if abs(vx) >= abs(vy) and player_foot_ok(test_x):
+                    map_chaser_dir = 1 if vx > 0 else 3
+                elif player_foot_ok(test_y):
+                    map_chaser_dir = 0 if vy > 0 else 2
+
+            if not moved:
+                map_chaser_stuck_timer += 1
+                if map_chaser_stuck_timer >= 12:
+                    map_chaser_stuck_timer = 0
+                    map_enemy_walk_timer = 0
+                    map_random_target = random_road_point()
             else:
-                map_chaser_dir = 0 if chase_dy > 0 else 2
-            dist = max(1, math.hypot(chase_dx, chase_dy))
-            enemy_speed = 1.65
-            step_x = int(round(chase_dx / dist * enemy_speed))
-            step_y = int(round(chase_dy / dist * enemy_speed))
-            test = map_chaser.copy()
-            test.x += step_x
-            if player_foot_ok(test):
-                map_chaser.x = test.x
-            test = map_chaser.copy()
-            test.y += step_y
-            if player_foot_ok(test):
-                map_chaser.y = test.y
+                map_chaser_stuck_timer = 0
+
             if map_chaser.colliderect(map_player):
                 map_message = "Kena musuh! Misi diulang dari awal."
                 map_reset_flash = 90
                 map_player.center = map_start_pos
                 map_medicine_count = 0
-                map_medicine_items = [pygame.Rect(520, 545, 24, 24), pygame.Rect(1050, 545, 24, 24), pygame.Rect(1740, 545, 24, 24)]
-                map_chaser.center = (580, 545)
+                map_medicine_items = [
+                    pygame.Rect(520, 548, 24, 24),
+                    pygame.Rect(1050, 548, 24, 24),
+                    pygame.Rect(1740, 548, 24, 24),
+                ]
+                map_chaser.center = (620, 548)
+                map_chaser_pos_x = float(map_chaser.centerx)
+                map_chaser_pos_y = float(map_chaser.centery)
+                map_chaser_stuck_timer = 0
                 map_random_target = random_road_point()
                 map_enemy_walk_timer = 0
                 map_hit_cooldown = 0
