@@ -201,6 +201,8 @@ def gambar_latar(img, tint=None):
 
 # Load backgrounds and source composites
 gambar_peta_latar = ambil_aset("village_map.jpg")
+gambar_peta_latar_1 = ambil_aset("Background chapter 1.jpg")
+gambar_peta_latar_2 = ambil_aset("Background chapter 2.jpg")
 dunia_peta = ambil_aset("map_panorama.png")
 latar_intro_damai = ambil_aset("intro_peace.jpg")
 latar_intro_konflik = ambil_aset("intro_conflict.jpg")
@@ -397,7 +399,7 @@ def gambar_judul():
     waktu_judul = buat_teks("WIRA NUSA", JUDUL, EMAS)
     kanvas.blit(waktu_judul, (W // 2 - waktu_judul.get_width() // 2, 54))
 
-    waktu_subjudul = buat_teks("10 NOVEMBER 1945", BESAR, PUTIH)
+    waktu_subjudul = buat_teks("PERISTIWA 10 NOVEMBER 1945", BESAR, PUTIH)
     kanvas.blit(waktu_subjudul, (W // 2 - waktu_subjudul.get_width() // 2, 106))
 
     panel(pygame.Rect(92, 168, 456, 130), HITAM, PUTIH, 3)
@@ -476,7 +478,7 @@ CABANG1 = [
     ],
 ]
 CABANG1[2] = [
-    (speaker, message, portrait, gambar_peta_latar) if i < 5 else (speaker, message, portrait)
+    (speaker, message, portrait, gambar_peta_latar_2) if i < 5 else (speaker, message, portrait)
     for i, (speaker, message, portrait) in enumerate(CABANG1[2])
 ]
 BAB2 = [
@@ -766,7 +768,7 @@ def gambar_keadaan_dialog():
     if indeks_dialog < len(daftar_dialog):
         item = daftar_dialog[indeks_dialog]
         speaker, msg, portrait = item[:3]
-        bg = item[3] if len(item) > 3 and item[3] is not None else gambar_peta_latar
+        bg = item[3] if len(item) > 3 and item[3] is not None else gambar_peta_latar_1
         adegan = pygame.Rect(64, 42, 512, 226)
         panel(adegan, (18, 14, 12), PUTIH, 3)
         if bg:
