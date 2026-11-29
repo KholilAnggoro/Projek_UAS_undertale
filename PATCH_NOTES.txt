@@ -1,25 +1,17 @@
-PATCH NOTES — WIRA NUSA REBUILD
+WIRA NUSA — CHAPTER 3 CONTINUATION PATCH
 
-1. Rebuild memakai source main.py yang tersedia, bukan patch V3/V4 sebelumnya.
-2. Sprite sheet baru transparan:
-   - Budi: 1795775541953.png
-   - Sari: 1795776162012.png
-   - Perwira Belanda: 1795776057038.png
-   - Jepang: 1795777394615.png
-   - Kentongan: 1795777183196.png
-3. Alpha transparency dipertahankan; tidak ada colorkey hitam pada crop sprite.
-4. Choice 1 Opsi 3 menjadi map scroll untuk mencari kentongan.
-5. Battle 5 menjadi map scroll untuk Sari mengumpulkan 3 paket obat sambil menghindari pengejar.
-6. Map hanya dapat dilalui pada road mask.
-7. Dialog: scene dalam frame kecil di atas; portrait berada di kotak dialog bawah, teks sejajar di sebelahnya.
-8. Asset map dan dialog dipetakan dari gambar yang tertanam dalam Draft Wira Nusa.
-9. Syntax, asset references, zip integrity, alpha sheets, dan grid-path connectivity diperiksa.
-10. Runtime Pygame belum bisa dijalankan di lingkungan pembuat.
+Base: latest user-uploaded Projek_UAS_undertale-1 (3).zip
 
+Added / updated:
+- Completed Chapter 2 Choice 3 narrative and Battle 7, Gelombang Harapan: four arrow-pattern rounds.
+- Added Chapter 3 intro and Choice 3 (Nyali / Harapan / Gema).
+- Added Battle 8, 9, and 10 as math-based radio Signal Bar challenges.
+- Signal starts at 100%; it drains slowly; correct answers pause drain briefly; incorrect answers add an immediate penalty and faster drain; unanswered questions drain normally; signal is clamped to 0–100.
+- Ten math questions with gradually increasing operations: addition/subtraction, multiplication, division, mixed operations.
+- Added Chapter 3 story backgrounds extracted from the newest Draft Wira Nusa Update.docx.
+- Added endings A, B, and C based on cumulative dominant values. Ties for top score select Gema.
+- Updated README and requirements.
 
-V5 REVISION (user screenshot feedback):
-- Map image changed to the supplied sepia panorama (2048x682).
-- Walkable road mask rebuilt from road polygons aligned to the actual 2048x682 panorama. Main street is y500-585; the market stall is excluded with a lower bypass.
-- Player/enemy sprites alpha-trimmed per cell using a Pygame-compatible alpha scan and rendered larger (player target 74x98, enemy 68x92).
-- Enemy movement is random waypoint patrol; no chase logic.
-- Contact resets Sari, all 3 medicine items, and enemy patrol start.
+Validation:
+- main.py passes Python syntax compilation.
+- Full runtime test could not be performed in this environment because pygame is not installed and package installation is blocked by offline network access. Please run locally after installing requirements.
