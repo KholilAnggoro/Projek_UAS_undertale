@@ -486,39 +486,39 @@ BAB2 = [
     ("Putri", "Sari! Pasokan obat sudah menipis! Tapi masih banyak pejuang yang terluka.", None, gambar_peta_latar_2),
     ("Putri", "Selain itu, rakyat yang terluka mulai kehilangan semangatnya.", None, gambar_peta_latar_2),
     ("Putri", "Apa yang akan kita lakukan sekarang?", None, gambar_peta_latar_2),
-    ("Sari", "Tenanglah Sari! Aku pikirkan dulu langkah kita selanjutnya.", portrait_sari, gambar_peta_latar_2),
+    ("Sari", "Tenanglah Putri! Aku pikirkan dulu langkah kita selanjutnya.", portrait_sari, gambar_peta_latar_2),
 ]
 PILIHAN2 = ["Menembus Jalur Berbahaya Demi Obat (+Nyali)", "Merawat Semua yang Luka Tanpa Membeda-bedakan (+Harapan)", "Menguatkan Semangat Pengungsi (+Gema)"]
 CABANG2 = [
     [
-        ("Sari", "Aku akan mencari obat Putri.", portrait_sari),
-        ("Putri", "Apa maksudmu? Di luar sana sangatlah berbahaya!", None),
-        ("Sari", "Tidak apa-apa! Aku pasti akan membawakan kalian semua obat.", portrait_sari),
-        ("Narator", "Perjalanan Sari dalam mencari obat sangatlah berbahaya. Banyak sekali rintangan yang menghalanginya.", None),
-        ("Perwira Belanda", "Hey kamu! Mau ke mana?", portrait_belanda),
-        ("Sari", "Jangan halangi aku!", portrait_sari),
-        ("Narator", "Sari berhasil membawa obat dan kembali dengan selamat. Kini mereka tidak khawatir kekurangan obat dan menolong banyak pejuang Indonesia.", None),
-        ("Putri", "Terima kasih Sari! Berkatmu, banyak nyawa yang terselamatkan.", None),
-        ("Sari", "Sama-sama, Putri. Aku senang hati bisa membantu Indonesia untuk ikut berjuang.", portrait_sari),
+        ("Sari", "Aku akan mencari obat Putri.", portrait_sari, gambar_peta_latar_2),
+        ("Putri", "Apa maksudmu? Di luar sana sangatlah berbahaya!", None, gambar_peta_latar_2),
+        ("Sari", "Tidak apa-apa! Aku pasti akan membawakan kalian semua obat.", portrait_sari, gambar_peta_latar_2),
+        ("Narator", "Perjalanan Sari dalam mencari obat sangatlah berbahaya. Banyak sekali rintangan yang menghalanginya.", None, gambar_peta_latar_2),
+        ("Perwira Belanda", "Hey kamu! Mau ke mana?", portrait_belanda, gambar_peta_latar_2),
+        ("Sari", "Jangan halangi aku!", portrait_sari, gambar_peta_latar_2),
+        ("Narator", "Sari berhasil membawa obat dan kembali dengan selamat. Kini mereka tidak khawatir kekurangan obat dan menolong banyak pejuang Indonesia.", None, gambar_peta_latar_2),
+        ("Putri", "Terima kasih Sari! Berkatmu, banyak nyawa yang terselamatkan.", None, gambar_peta_latar_2),
+        ("Sari", "Sama-sama, Putri. Aku senang hati bisa membantu Indonesia untuk ikut berjuang.", portrait_sari, gambar_peta_latar_2),
     ],
     [
-        ("Sari", "Kita rawat semua orang yang terluka, Putri.", portrait_sari),
-        ("Putri", "Baiklah Sari.", None),
-        ("Putri", "Sari! Ada orang yang terluka di luar sana! Bagaimana ini?", None),
-        ("Sari", "Aku akan selamatkan mereka, Putri.", portrait_sari),
-        ("Narator", "Sari segera pergi ke tempat korban terluka. Walaupun begitu, banyak sekali rintangan yang menghadangnya.", None),
-        ("Perwira Belanda", "Hey kamu! Mau ke mana?", portrait_belanda),
-        ("Sari", "Jangan halangi aku!", portrait_sari),
-        ("Narator", "Sari pun membawa korban yang terluka ke tempat aman. Dengan begitu, Sari bisa menyelamatkan banyak nyawa rakyat Indonesia.", None),
-        ("Korban terluka", "Terima kasih telah menyelamatkan nyawa saya.", None),
-        ("Sari", "Sama-sama.", portrait_sari),
+        ("Sari", "Kita rawat semua orang yang terluka, Putri.", portrait_sari, gambar_peta_latar_2),
+        ("Putri", "Baiklah Sari.", None, gambar_peta_latar_2),
+        ("Putri", "Sari! Ada orang yang terluka di luar sana! Bagaimana ini?", None, gambar_peta_latar_2),
+        ("Sari", "Aku akan selamatkan mereka, Putri.", portrait_sari, gambar_peta_latar_2),
+        ("Narator", "Sari segera pergi ke tempat korban terluka. Walaupun begitu, banyak sekali rintangan yang menghadangnya.", None, gambar_peta_latar_2),
+        ("Perwira Belanda", "Hey kamu! Mau ke mana?", portrait_belanda, gambar_peta_latar_2),
+        ("Sari", "Jangan halangi aku!", portrait_sari, gambar_peta_latar_2),
+        ("Narator", "Sari pun membawa korban yang terluka ke tempat aman. Dengan begitu, Sari bisa menyelamatkan banyak nyawa rakyat Indonesia.", None, gambar_peta_latar_2),
+        ("Korban terluka", "Terima kasih telah menyelamatkan nyawa saya.", None, gambar_peta_latar_2),
+        ("Sari", "Sama-sama.", portrait_sari, gambar_peta_latar_2),
     ],
     [
-        ("Sari", "Kita harus mengembalikan semangat rakyat Indonesia, Putri!", portrait_sari),
-        ("Sari", "Ayo kita beri dukungan kepada mereka yang berjuang dan yang terluka!", portrait_sari),
-        ("Pikiran Jahat", "Kamu pikir bisa menguatkan semangat rakyat Indonesia?", None),
-        ("Pikiran Jahat", "Jangan mimpi!", None),
-        ("Narator", "Sari berhasil meningkatkan semangat rakyat Indonesia. Walaupun bukan pejuang di barisan depan, semangatnya untuk melindungi tanah air tetap membara. Banyak korban tergugah oleh dukungannya.", None),
+        ("Sari", "Kita harus mengembalikan semangat rakyat Indonesia, Putri!", portrait_sari, gambar_peta_latar_2),
+        ("Sari", "Ayo kita beri dukungan kepada mereka yang berjuang dan yang terluka!", portrait_sari, gambar_peta_latar_2),
+        ("Pikiran Jahat", "Kamu pikir bisa menguatkan semangat rakyat Indonesia?", None, gambar_peta_latar_2),
+        ("Pikiran Jahat", "Jangan mimpi!", None, gambar_peta_latar_2),
+        ("Narator", "Sari berhasil meningkatkan semangat rakyat Indonesia. Walaupun bukan pejuang di barisan depan, semangatnya untuk melindungi tanah air tetap membara. Banyak korban tergugah oleh dukungannya.", None, gambar_peta_latar_2),
     ],
 ]
 
@@ -1573,7 +1573,7 @@ while program_berjalan:
     elif keadaan == "C3_B10_POST":
         atur_dialog(CABANG3[2][5:], "C3_FINISH")
     elif keadaan == "C3_FINISH":
-        nilai_tertinggi = max(daftar_nilai.daftar_nilai())
+        nilai_tertinggi = max(daftar_nilai.values())
         imbang = [name for name, nilai in daftar_nilai.items() if nilai == nilai_tertinggi]
         if "Gema" in imbang:
             ending = "Gema"
