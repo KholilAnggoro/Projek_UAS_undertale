@@ -132,7 +132,7 @@ def ambil_aset(name):
 def sesuaikan(img, size, smooth=False):
     if img is None:
         return pygame.Surface(size, pygame.SRCALPHA)
-    return pygame.transform.smoothscale(img, size) if smooth else pygame.transform.skala(img, size)
+    return pygame.transform.smoothscale(img, size) if smooth else pygame.transform.scale(img, size)
 
 
 def sesuaikan_dalam(img, box_size):
@@ -147,7 +147,7 @@ def sesuaikan_dalam(img, box_size):
     skala = min(bw / iw, bh / ih)
     nw = max(1, int(round(iw * skala)))
     nh = max(1, int(round(ih * skala)))
-    sudah_diskalakan = pygame.transform.skala(img, (nw, nh))
+    sudah_diskalakan = pygame.transform.scale(img, (nw, nh))
     out.blit(sudah_diskalakan, ((bw - nw) // 2, (bh - nh) // 2))
     return out
 
@@ -200,7 +200,7 @@ def gambar_latar(img, tint=None):
 
 
 # Load backgrounds and source composites
-gambar_peta = ambil_aset("village_map.jpg")
+gambar_peta_latar = ambil_aset("village_map.jpg")
 dunia_peta = ambil_aset("map_panorama.png")
 latar_intro_damai = ambil_aset("intro_peace.jpg")
 latar_intro_konflik = ambil_aset("intro_conflict.jpg")
@@ -308,7 +308,7 @@ def ambil_sprite(frames, index, size=(74, 98)):
     skala = min(target_h / max(1, fh), target_w / max(1, fw))
     out_w = max(1, int(round(fw * skala)))
     out_h = max(1, int(round(fh * skala)))
-    return pygame.transform.skala(fr, (out_w, out_h))
+    return pygame.transform.scale(fr, (out_w, out_h))
 
 
 portrait_budi = ambil_sprite(gambar_budi, 0, (118, 118))
@@ -347,7 +347,7 @@ def sesuaikan_latar(img, size):
     iw, ih = img.get_size()
     skala = max(size[0] / iw, size[1] / ih)
     nw, nh = max(size[0], int(round(iw * skala))), max(size[1], int(round(ih * skala)))
-    sudah_diskalakan = pygame.transform.skala(img, (nw, nh))
+    sudah_diskalakan = pygame.transform.scale(img, (nw, nh))
     x = max(0, (nw - size[0]) // 2)
     y = max(0, (nh - size[1]) // 2)
     return sudah_diskalakan.subsurface((x, y, size[0], size[1])).copy()
@@ -476,7 +476,7 @@ CABANG1 = [
     ],
 ]
 CABANG1[2] = [
-    (speaker, message, portrait, gambar_peta) if i < 5 else (speaker, message, portrait)
+    (speaker, message, portrait, gambar_peta_latar) if i < 5 else (speaker, message, portrait)
     for i, (speaker, message, portrait) in enumerate(CABANG1[2])
 ]
 BAB2 = [
@@ -766,7 +766,7 @@ def gambar_keadaan_dialog():
     if indeks_dialog < len(daftar_dialog):
         item = daftar_dialog[indeks_dialog]
         speaker, msg, portrait = item[:3]
-        bg = item[3] if len(item) > 3 and item[3] is not None else gambar_peta
+        bg = item[3] if len(item) > 3 and item[3] is not None else gambar_peta_latar
         adegan = pygame.Rect(64, 42, 512, 226)
         panel(adegan, (18, 14, 12), PUTIH, 3)
         if bg:
@@ -1492,7 +1492,7 @@ while program_berjalan:
     # Present virtual canvas to screen (supports resizable & fullscreen)
     layar.fill(HITAM)
     vx, vy, vw, vh = ambil_area_tampilan()
-    kanvas_skala = pygame.transform.skala(kanvas, (vw, vh)) if (vw, vh) != (W, H) else kanvas
+    kanvas_skala = pygame.transform.scale(kanvas, (vw, vh)) if (vw, vh) != (W, H) else kanvas
     layar.blit(kanvas_skala, (vx, vy))
     pygame.display.flip()
 
