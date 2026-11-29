@@ -482,11 +482,11 @@ CABANG1[2] = [
     for i, (speaker, message, portrait) in enumerate(CABANG1[2])
 ]
 BAB2 = [
-    ("Narator", "Ketika pertarungan masih memanas dan pertumpah darah terjadi di mana-mana, ada tenaga medis yang ikut berjuang membantu rakyat Indonesia.", None),
-    ("Putri", "Sari! Pasokan obat sudah menipis! Tapi masih banyak pejuang yang terluka.", None),
-    ("Putri", "Selain itu, rakyat yang terluka mulai kehilangan semangatnya.", None),
-    ("Putri", "Apa yang akan kita lakukan sekarang?", None),
-    ("Sari", "Tenanglah Sari! Aku pikirkan dulu langkah kita selanjutnya.", portrait_sari),
+    ("Narator", "Ketika pertarungan masih memanas dan pertumpah darah terjadi di mana-mana, ada tenaga medis yang ikut berjuang membantu rakyat Indonesia.", None, gambar_peta_latar_2),
+    ("Putri", "Sari! Pasokan obat sudah menipis! Tapi masih banyak pejuang yang terluka.", None, gambar_peta_latar_2),
+    ("Putri", "Selain itu, rakyat yang terluka mulai kehilangan semangatnya.", None, gambar_peta_latar_2),
+    ("Putri", "Apa yang akan kita lakukan sekarang?", None, gambar_peta_latar_2),
+    ("Sari", "Tenanglah Sari! Aku pikirkan dulu langkah kita selanjutnya.", portrait_sari, gambar_peta_latar_2),
 ]
 PILIHAN2 = ["Menembus Jalur Berbahaya Demi Obat (+Nyali)", "Merawat Semua yang Luka Tanpa Membeda-bedakan (+Harapan)", "Menguatkan Semangat Pengungsi (+Gema)"]
 CABANG2 = [
