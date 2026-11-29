@@ -1317,6 +1317,6 @@ while running:
         state = "DRAFT_MISSING"
     elif state == "END":
         pass
-
+#tes
 pygame.quit()
 sys.exit()
