@@ -5,7 +5,7 @@ W, H = 640, 480
 is_fullscreen = False
 screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
 canvas = pygame.Surface((W, H))
-pygame.display.set_caption("WIRA NUSA — 10 NOVEMBER")
+pygame.display.set_caption("WIRA NUSA — PERISTIWA 10 NOVEMBER")
 clock = pygame.time.Clock()
 BASE = os.path.dirname(os.path.abspath(__file__))
 AS = os.path.join(BASE, "assets")
