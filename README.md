@@ -1,24 +1,17 @@
-# Wira Nusa — 10 November
+# WIRA NUSA
 
-A Pygame story game with Chapters 1–3, branching choices, and endings based on Nyali, Harapan, and Gema.
+Game cerita sederhana bertema perjuangan Surabaya 10 November.
 
-## Run
+## Cara menjalankan
+1. Extract ZIP.
+2. Buka folder projek di VS Code.
+3. Install Pygame: `python -m pip install pygame-ce`
+4. Jalankan: `python main.py`
 
-1. Install Python 3.10+.
-2. In this folder, run `python -m pip install -r requirements.txt`.
-3. Run `python main.py`.
+## Kontrol
+- ENTER / SPACE / Z: lanjut dialog
+- W / S atau panah: pilih opsi
+- WASD / panah: bergerak di peta
+- E: interaksi dengan objek tertentu
 
-## Controls
-- Dialogue: `Z`, `Enter`, `Space`, or click.
-- Choices: `Up/Down` or `W/S`, then `Enter/Space`; mouse selection also works.
-- Maps: `WASD` or arrow keys. Interact with `E` where shown.
-- Battle 7 (Gelombang Harapan): follow the displayed arrow sequence using arrow keys. Complete four rounds.
-- Battles 8–10 (radio signal): type the numerical answer and press `Enter`. Correct answers temporarily stabilize the Signal Bar; wrong answers reduce it faster. Ten questions, increasing difficulty.
-- `F11` toggles fullscreen.
-
-## Chapters
-- Chapter 1: Bara di Jembatan Merah
-- Chapter 2: Penjaga Harapan di Tengah Api
-- Chapter 3: Suara yang Menyatukan
-
-The selected choices increase Nyali, Harapan, or Gema. Ending is determined by the dominant score; a tie for the highest score selects Gema.
+Nama variabel dan fungsi buatan di dalam `main.py` telah diterjemahkan ke Bahasa Indonesia. Nama fungsi dari Pygame tetap menggunakan nama aslinya karena merupakan bagian dari library.

@@ -1,17 +1,7 @@
-WIRA NUSA — CHAPTER 3 CONTINUATION PATCH
+CATATAN REVISI WIRA NUSA
 
-Base: latest user-uploaded Projek_UAS_undertale-1 (3).zip
-
-Added / updated:
-- Completed Chapter 2 Choice 3 narrative and Battle 7, Gelombang Harapan: four arrow-pattern rounds.
-- Added Chapter 3 intro and Choice 3 (Nyali / Harapan / Gema).
-- Added Battle 8, 9, and 10 as math-based radio Signal Bar challenges.
-- Signal starts at 100%; it drains slowly; correct answers pause drain briefly; incorrect answers add an immediate penalty and faster drain; unanswered questions drain normally; signal is clamped to 0–100.
-- Ten math questions with gradually increasing operations: addition/subtraction, multiplication, division, mixed operations.
-- Added Chapter 3 story backgrounds extracted from the newest Draft Wira Nusa Update.docx.
-- Added endings A, B, and C based on cumulative dominant values. Ties for top score select Gema.
-- Updated README and requirements.
-
-Validation:
-- main.py passes Python syntax compilation.
-- Full runtime test could not be performed in this environment because pygame is not installed and package installation is blocked by offline network access. Please run locally after installing requirements.
+- Nama variabel dan fungsi buatan diterjemahkan ke Bahasa Indonesia.
+- Nama bawaan Python dan fungsi Pygame tidak diubah.
+- Background ending A, B, dan C memakai gambar revisi terbaru.
+- File aset lama untuk background ending yang tidak digunakan sudah dihapus dari paket.
+- Syntax Python diperiksa setelah perubahan nama.
