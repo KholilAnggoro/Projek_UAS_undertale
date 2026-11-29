@@ -798,10 +798,13 @@ def tampilan_pilihan():
 
 
 # Misi peta: the player can only walk inside the white road mask.
+MAP_W, MAP_H = (dunia_peta.get_size() if dunia_peta else (1536, 858))
 gambar_mask_jalan = ambil_aset("walkable_mask.png")
-mask_jalan = gambar_mask_jalan if gambar_mask_jalan else None
-MAP_W, MAP_H = (dunia_peta.get_size() if dunia_peta else (2048, 1024))
-pemain_peta = pygame.Rect(0, 0, 34, 28)
+mask_jalan = pygame.transform.scale(gambar_mask_jalan, (MAP_W, MAP_H)) if gambar_mask_jalan else None
+# Ukuran karakter disesuaikan dengan map baru (75% dari ukuran map sebelumnya)
+SKALA_PETA_BARU = 0.75
+
+pemain_peta = pygame.Rect(0, 0, 18, 14)
 mode_peta = "kentongan"
 arah_peta = 0
 animasi_peta = 0
@@ -812,7 +815,7 @@ kamera_peta_y = 0
 barang_obat = []
 jumlah_obat = 0
 nyawa_peta = 100
-pengejar_peta = pygame.Rect(0, 0, 34, 28)
+pengejar_peta = pygame.Rect(0, 0, 18, 14)
 arah_pengejar_peta = 3
 jeda_kena_serang = 0
 posisi_awal_peta = (220, 565)
@@ -823,6 +826,7 @@ waktu_jalan_musuh = 0
 posisi_pengejar_x = 0.0
 posisi_pengejar_y = 0.0
 waktu_pengejar_terhenti = 0
+patroli_perwira = []
 gambar_kentongan = ambil_aset("kentongan_object.png")
 
 
@@ -848,21 +852,48 @@ def kaki_pemain_di_jalan(rect):
     )
 
 
-def titik_jalan_acak():
-    for _ in range(400):
-        x = random.uniform(120, MAP_W - 120)
-        y = random.uniform(520, 578)
-        uji_posisi = pygame.Rect(0, 0, pengejar_peta.w, pengejar_peta.h)
-        uji_posisi.center = (int(round(x)), int(round(y)))
-        if kaki_pemain_di_jalan(uji_posisi):
-            return (float(uji_posisi.centerx), float(uji_posisi.centery))
-    return (float(posisi_awal_peta[0]) + 360.0, float(posisi_awal_peta[1]))
+def titik_jalan_acak(lebar=18, tinggi=14, jarak_dari=None, jarak_min=0):
+    """Pilih titik acak pada area putih walkable mask, dengan ukuran collision."""
+    for _ in range(1200):
+        x = random.randint(0, MAP_W - 1)
+        y = random.randint(0, MAP_H - 1)
+        uji_posisi = pygame.Rect(0, 0, lebar, tinggi)
+        uji_posisi.center = (x, y)
+        if not kaki_pemain_di_jalan(uji_posisi):
+            continue
+        if jarak_dari is not None:
+            dx = x - jarak_dari[0]
+            dy = y - jarak_dari[1]
+            if dx * dx + dy * dy < jarak_min * jarak_min:
+                continue
+        return (float(x), float(y))
+    # Jika sampling acak gagal, gunakan posisi awal yang diketahui
+    return (float(posisi_awal_peta[0]), float(posisi_awal_peta[1]))
+
+
+def buat_patrol_perwira(jumlah=5):
+    """Buat lima perwira yang berjalan menuju titik acak di area jalan."""
+    daftar = []
+    for i in range(jumlah):
+        posisi = titik_jalan_acak()
+        kotak = pygame.Rect(0, 0, 18, 14)
+        kotak.center = (int(posisi[0]), int(posisi[1]))
+        daftar.append({
+            "kotak": kotak,
+            "posisi_x": float(kotak.centerx),
+            "posisi_y": float(kotak.centery),
+            "target": titik_jalan_acak(),
+            "arah": random.choice([0, 1, 2, 3]),
+            "waktu": random.randint(70, 180),
+            "kecepatan": random.uniform(0.75, 1.15),
+        })
+    return daftar
 
 
 def mulai_peta(mode="kentongan"):
     global keadaan, peta_aktif, pesan_peta, sudah_ditemukan, objek_peta, pemain_peta, mode_peta
     global barang_obat, jumlah_obat, nyawa_peta, pengejar_peta, posisi_awal_peta, arah_peta, animasi_peta, arah_pengejar_peta, jeda_kena_serang
-    global kilatan_reset_peta, target_acak_peta, waktu_jalan_musuh
+    global kilatan_reset_peta, target_acak_peta, waktu_jalan_musuh, patroli_perwira
     keadaan = "MAP"
     peta_aktif = True
     mode_peta = mode
@@ -874,24 +905,32 @@ def mulai_peta(mode="kentongan"):
     waktu_jalan_musuh = 0
     if mode == "kentongan":
         pesan_peta = "Cari kentongan di jalan desa. Dekati objek lalu tekan E."
-        posisi_awal_peta = (220, 545)
-        objek_peta = pygame.Rect(1500, 545, 34, 42)
+        posisi_awal_peta = (180, 800)
+        objek_peta = pygame.Rect(0, 0, 20, 24)
+        objek_peta.center = titik_jalan_acak(lebar=20, tinggi=24)
     else:
-        pesan_peta = "Cari 3 paket obat. Musuh bergerak acak—hindari sentuhan!"
-        posisi_awal_peta = (180, 545)
+        pesan_peta = "Cari 3 paket obat. Lima perwira berpatroli—hindari sentuhan!"
+        posisi_awal_peta = (180, 800)
         objek_peta = None
         global posisi_pengejar_x, posisi_pengejar_y, waktu_pengejar_terhenti
-        barang_obat = [
-            pygame.Rect(520, 548, 24, 24),
-            pygame.Rect(1050, 548, 24, 24),
-            pygame.Rect(1740, 548, 24, 24),
-        ]
-        pengejar_peta.center = (620, 548)
+        barang_obat = []
+        # Letakkan 3 paket obat secara acak, semuanya di area putih mask
+        for _ in range(3):
+            titik_obat = titik_jalan_acak(
+                lebar=18, tinggi=18,
+                jarak_dari=barang_obat[-1].center if barang_obat else None,
+                jarak_min=120
+            )
+            kotak_obat = pygame.Rect(0, 0, 18, 18)
+            kotak_obat.center = (int(titik_obat[0]), int(titik_obat[1]))
+            barang_obat.append(kotak_obat)
+        pengejar_peta.center = (520, 800)
         posisi_pengejar_x = float(pengejar_peta.centerx)
         posisi_pengejar_y = float(pengejar_peta.centery)
         arah_pengejar_peta = 1
         waktu_pengejar_terhenti = 0
         target_acak_peta = titik_jalan_acak()
+        patroli_perwira = buat_patrol_perwira(5)
     pemain_peta.center = posisi_awal_peta
     arah_peta = 0
     animasi_peta = 0
@@ -924,32 +963,34 @@ def gambar_peta():
     if mode_peta == "kentongan" and not sudah_ditemukan:
         krect = pygame.Rect(objek_peta.x - kamera_x, objek_peta.y - kamera_y + view.y, objek_peta.w, objek_peta.h)
         if gambar_kentongan:
-            k = sesuaikan(gambar_kentongan, (44, 76))
-            kanvas.blit(k, (krect.x - 2, krect.y - 8))
+            k = sesuaikan(gambar_kentongan, (28, 46))
+            kanvas.blit(k, (krect.x - 4, krect.y - 12))
         else:
             pygame.draw.rect(kanvas, (145, 85, 25), krect)
         kanvas.blit(buat_teks("KENTONGAN", KECIL, EMAS), (krect.x - 18, krect.y - 22))
     elif mode_peta == "medicine":
         for item in barang_obat:
             gambar_ikon_obat(item.centerx - kamera_x, item.centery - kamera_y + view.y)
-        chaser_frame = arah_pengejar_peta * 4 + ((animasi_peta // 8) % 4)
-        musuh = ambil_sprite(gambar_belanda, chaser_frame, (68, 92))
-        kanvas.blit(musuh, (pengejar_peta.centerx - kamera_x - musuh.get_width() // 2, pengejar_peta.bottom - kamera_y + view.y - musuh.get_height()))
+        for perwira in patroli_perwira:
+            frame_perwira = perwira["arah"] * 4 + ((animasi_peta // 8) % 4)
+            sprite_perwira = ambil_sprite(gambar_belanda, frame_perwira, (38, 50))
+            kotak_perwira = perwira["kotak"]
+            kanvas.blit(sprite_perwira, (kotak_perwira.centerx - kamera_x - sprite_perwira.get_width() // 2, kotak_perwira.bottom - kamera_y + view.y - sprite_perwira.get_height()))
     frame_col = (animasi_peta // 7) % 4
     frame_idx = arah_peta * 4 + frame_col
     gambar_pemain = gambar_budi if mode_peta == "kentongan" else gambar_sari
-    p = ambil_sprite(gambar_pemain, frame_idx, (74, 98))
+    p = ambil_sprite(gambar_pemain, frame_idx, (42, 55))
     kanvas.blit(p, (pemain_peta.centerx - kamera_x - p.get_width() // 2, pemain_peta.bottom - kamera_y + view.y - p.get_height()))
     panel(pygame.Rect(8, 8, 624, 34), HITAM, PUTIH, 2)
     title = "MISI: TEMUKAN KENTONGAN" if mode_peta == "kentongan" else "BATTLE 5: CARI OBAT"
     kanvas.blit(buat_teks(title, KECIL, EMAS), (18, 18))
     if mode_peta == "medicine":
-        kanvas.blit(buat_teks(f"OBAT {jumlah_obat}/3  •  HINDARI MUSUH", KECIL, PUTIH), (345, 18))
+        kanvas.blit(buat_teks(f"OBAT {jumlah_obat}/3  •  HINDARI 5 PERWIRA", KECIL, PUTIH), (345, 18))
     panel(pygame.Rect(8, 405, 624, 67), HITAM, PUTIH, 2)
     kanvas.blit(buat_teks(pesan_peta, KECIL), (18, 418))
     kanvas.blit(
         buat_teks(
-            "WASD / ARROWS • E INTERACT" if mode_peta == "kentongan" else "WASD / ARROWS • AMBIL OBAT • SENTUH MUSUH = RESET",
+            "WASD / ARROWS • E INTERACT" if mode_peta == "kentongan" else "WASD / ARROWS • AMBIL OBAT • SENTUH PERWIRA = RESET",
             KECIL,
             ABU,
         ),
@@ -1281,7 +1322,7 @@ while program_berjalan:
         if dx and dy:
             dx *= 0.7071
             dy *= 0.7071
-        kecepatan_gerak = 3.8
+        kecepatan_gerak = 2.85
         if dx or dy:
             animasi_peta += 1
             if dx > 0:
@@ -1308,82 +1349,64 @@ while program_berjalan:
                     barang_obat.remove(item)
                     jumlah_obat += 1
                     pesan_peta = f"Paket obat ditemukan {jumlah_obat}/3."
-            waktu_jalan_musuh += 1
-            target_x, target_y = target_acak_peta
-            chase_dx = target_x - posisi_pengejar_x
-            chase_dy = target_y - posisi_pengejar_y
-            dist = math.hypot(chase_dx, chase_dy)
-            if dist < 14.0 or waktu_jalan_musuh >= 150:
-                waktu_jalan_musuh = 0
-                target_acak_peta = titik_jalan_acak()
-                target_x, target_y = target_acak_peta
-                chase_dx = target_x - posisi_pengejar_x
-                chase_dy = target_y - posisi_pengejar_y
-                dist = math.hypot(chase_dx, chase_dy)
+            # Lima perwira Belanda berjalan berpatroli ke titik jalan acak, bukan mengejar pemain.
+            kena_perwira = False
+            for perwira in patroli_perwira:
+                perwira["waktu"] -= 1
+                kotak = perwira["kotak"]
+                target_x, target_y = perwira["target"]
+                dx_musuh = target_x - perwira["posisi_x"]
+                dy_musuh = target_y - perwira["posisi_y"]
+                jarak = math.hypot(dx_musuh, dy_musuh)
 
-            kecepatan_musuh = 1.5
-            moved = False
-            if dist > 0.5:
-                vx = (chase_dx / dist) * kecepatan_musuh
-                vy = (chase_dy / dist) * kecepatan_musuh
+                if jarak < 12 or perwira["waktu"] <= 0:
+                    perwira["target"] = titik_jalan_acak()
+                    perwira["waktu"] = random.randint(90, 220)
+                    target_x, target_y = perwira["target"]
+                    dx_musuh = target_x - perwira["posisi_x"]
+                    dy_musuh = target_y - perwira["posisi_y"]
+                    jarak = math.hypot(dx_musuh, dy_musuh)
 
-                # Coba gerak horizontal
-                next_x = posisi_pengejar_x + vx
-                uji_x = pengejar_peta.copy()
-                uji_x.centerx = int(round(next_x))
-                if kaki_pemain_di_jalan(uji_x):
-                    posisi_pengejar_x = next_x
-                    pengejar_peta.centerx = uji_x.centerx
-                    moved = True
+                if jarak > 0.1:
+                    vx = (dx_musuh / jarak) * perwira["kecepatan"]
+                    vy = (dy_musuh / jarak) * perwira["kecepatan"]
+                    uji_x = kotak.copy()
+                    uji_x.centerx = int(round(perwira["posisi_x"] + vx))
+                    if kaki_pemain_di_jalan(uji_x):
+                        perwira["posisi_x"] += vx
+                        kotak.centerx = uji_x.centerx
+                    uji_y = kotak.copy()
+                    uji_y.centery = int(round(perwira["posisi_y"] + vy))
+                    if kaki_pemain_di_jalan(uji_y):
+                        perwira["posisi_y"] += vy
+                        kotak.centery = uji_y.centery
+                    if abs(vx) > abs(vy):
+                        perwira["arah"] = 1 if vx > 0 else 3
+                    else:
+                        perwira["arah"] = 0 if vy > 0 else 2
 
-                # Coba gerak vertikal
-                next_y = posisi_pengejar_y + vy
-                uji_y = pengejar_peta.copy()
-                uji_y.centery = int(round(next_y))
-                if kaki_pemain_di_jalan(uji_y):
-                    posisi_pengejar_y = next_y
-                    pengejar_peta.centery = uji_y.centery
-                    moved = True
+                if kotak.colliderect(pemain_peta):
+                    kena_perwira = True
+                    break
 
-                # Kunci arah hadap berdasarkan perpindahan aktual agar tidak bolak-balik/muter-muter
-                gerak_x_sebenarnya = pengejar_peta.centerx - uji_x.centerx if not kaki_pemain_di_jalan(uji_x) else vx
-                gerak_y_sebenarnya = pengejar_peta.centery - uji_y.centery if not kaki_pemain_di_jalan(uji_y) else vy
-                if abs(vx) >= abs(vy) and kaki_pemain_di_jalan(uji_x):
-                    arah_pengejar_peta = 1 if vx > 0 else 3
-                elif kaki_pemain_di_jalan(uji_y):
-                    arah_pengejar_peta = 0 if vy > 0 else 2
-
-            if not moved:
-                waktu_pengejar_terhenti += 1
-                if waktu_pengejar_terhenti >= 12:
-                    waktu_pengejar_terhenti = 0
-                    waktu_jalan_musuh = 0
-                    target_acak_peta = titik_jalan_acak()
-            else:
-                waktu_pengejar_terhenti = 0
-
-            if pengejar_peta.colliderect(pemain_peta):
-                pesan_peta = "Kena musuh! Misi diulang dari awal."
+            if kena_perwira:
+                pesan_peta = "Tertangkap perwira! Misi diulang dari awal."
                 kilatan_reset_peta = 90
                 pemain_peta.center = posisi_awal_peta
                 jumlah_obat = 0
                 barang_obat = [
-                    pygame.Rect(520, 548, 24, 24),
-                    pygame.Rect(1050, 548, 24, 24),
-                    pygame.Rect(1740, 548, 24, 24),
+                    pygame.Rect(375, 697, 18, 18),
+                    pygame.Rect(787, 689, 18, 18),
+                    pygame.Rect(1305, 743, 18, 18),
                 ]
-                pengejar_peta.center = (620, 548)
-                posisi_pengejar_x = float(pengejar_peta.centerx)
-                posisi_pengejar_y = float(pengejar_peta.centery)
-                waktu_pengejar_terhenti = 0
-                target_acak_peta = titik_jalan_acak()
+                patroli_perwira = buat_patrol_perwira(5)
                 waktu_jalan_musuh = 0
                 jeda_kena_serang = 0
                 animasi_peta = 0
             elif kilatan_reset_peta > 0:
                 kilatan_reset_peta -= 1
                 if kilatan_reset_peta == 1:
-                    pesan_peta = "Cari 3 paket obat. Musuh bergerak acak—hindari sentuhan!"
+                    pesan_peta = "Cari 3 paket obat. Lima perwira berpatroli—hindari sentuhan!"
             if jumlah_obat >= 3 and keadaan == "MAP":
                 pesan_peta = "Semua obat ditemukan! Tekan ENTER untuk kembali."
 
