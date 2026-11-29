@@ -5,7 +5,7 @@ W, H = 640, 480
 is_fullscreen = False
 screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
 canvas = pygame.Surface((W, H))
-pygame.display.set_caption("WIRA NUSA — PERISTIWA 10 NOVEMBER")
+pygame.display.set_caption("WIRA NUSA — 10 NOVEMBER")
 clock = pygame.time.Clock()
 BASE = os.path.dirname(os.path.abspath(__file__))
 AS = os.path.join(BASE, "assets")
@@ -104,10 +104,27 @@ def toggle_fullscreen():
 
 
 def asset(name):
+    """Load an asset with tolerant filename matching for Unicode apostrophes.
+
+    Some ZIP/download environments rewrite curly apostrophes as #U2019.
+    Match normalized filenames so character sprites don't silently fall back
+    to colored placeholder rectangles.
+    """
     p = os.path.join(AS, name)
+    if not os.path.isfile(p) and os.path.isdir(AS):
+        def normalize_filename(value):
+            value = value.replace("#U2019", "’").replace("#u2019", "’")
+            value = value.replace("'", "’")
+            return value.casefold()
+        wanted = normalize_filename(name)
+        for candidate in os.listdir(AS):
+            if normalize_filename(candidate) == wanted:
+                p = os.path.join(AS, candidate)
+                break
     try:
-        im = pygame.image.load(p).convert_alpha()
-        return im
+        if not os.path.isfile(p):
+            return None
+        return pygame.image.load(p).convert_alpha()
     except Exception:
         return None
 
@@ -188,6 +205,10 @@ map_world = asset("map_panorama.png")
 intro_peace_bg = asset("intro_peace.jpg")
 intro_conflict_bg = asset("intro_conflict.jpg")
 frontline_bg = asset("frontline.jpg")
+chapter3_bg_sunset = asset("chapter3_scene1.jpg")
+chapter3_bg_radio = asset("chapter3_scene2.jpg")
+chapter3_bg_hope = asset("chapter3_scene3.jpg")
+chapter3_bg_battle = asset("chapter3_scene4.jpg")
 kentongan_scene = asset("kentongan_scene.jpg")
 kentongan_sheet = asset("Pixel Art Kentongan Village Asset Sheet.png")
 budi_dialog_asset = asset("Pixel Soldier Budi Character Sheet (1).png")
@@ -487,9 +508,72 @@ BRANCH2 = [
         ("Sari", "Sama-sama.", sari_portrait),
     ],
     [
-        ("Narator", "Pilihan ketiga Chapter 2 — 'Menguatkan Semangat Pengungsi' tercantum pada draft, tetapi dialog dan Battle 7 belum tersedia dalam dokumen yang diunggah.", None),
+        ("Sari", "Kita harus mengembalikan semangat rakyat Indonesia, Putri!", sari_portrait),
+        ("Sari", "Ayo kita beri dukungan kepada mereka yang berjuang dan yang terluka!", sari_portrait),
+        ("Pikiran Jahat", "Kamu pikir bisa menguatkan semangat rakyat Indonesia?", None),
+        ("Pikiran Jahat", "Jangan mimpi!", None),
+        ("Narator", "Sari berhasil meningkatkan semangat rakyat Indonesia. Walaupun bukan pejuang di barisan depan, semangatnya untuk melindungi tanah air tetap membara. Banyak korban tergugah oleh dukungannya.", None),
     ],
 ]
+
+# Chapter 3: Ratna menjaga siaran dan menyatukan suara perjuangan
+CH3 = [
+    ("Narator", "Sore menjelang senja di Surabaya. Langit memerah oleh cahaya matahari terbenam dan asap tipis di kejauhan, sementara tekanan di sekitar pusat kota semakin rapat.", None, chapter3_bg_sunset),
+    ("Narator", "Banyak pejuang kelelahan dan korban berjatuhan. Rakyat dilanda kesedihan dan mulai kebingungan dengan nasib tanah air.", None, chapter3_bg_battle),
+    ("Narator", "Di sisi lain, Ratna masih memegang catatan kabar perjuangan serta mikrofon yang menghubungkan barisan pemuda dan pos relawan.", None, chapter3_bg_radio),
+    ("Hendra", "Ratna, jalur luar mulai terganggu dan sebagian kawan di sektor timur dengar kabar simpang siur. Kalau suara kita putus sekarang, banyak yang bisa kehilangan arah.", None, chapter3_bg_radio),
+    ("Ratna", "Suara kita nggak boleh mati, Hendra. Selama masih ada yang mau mendengar, kebenaran dan semangat kota ini harus terus disiarkan.", None, chapter3_bg_radio),
+    ("Ratna", "Satu kalimat yang tepat bisa membuat yang ragu berdiri tegak lagi dan bikin semua barisan sadar mereka nggak jalan sendirian.", None, chapter3_bg_radio),
+    ("Hendra", "Lalu apa yang harus kita lakukan sekarang, Ratna?", None, chapter3_bg_radio),
+]
+CHOICE3 = [
+    "Menyiarkan Seruan Bertahan Hingga Titik Terakhir (+Nyali)",
+    "Menyerukan Perlindungan Warga & Keselamatan Bersama (+Harapan)",
+    "Menyatukan Seluruh Suara Arek & Rakyat Kota (+Gema)",
+]
+BRANCH3 = [
+    [
+        ("Ratna", "Buka jalur siarannya! Kita harus tetap menyiarkan seruan agar para pejuang di garis depan tidak goyah!", None, chapter3_bg_battle),
+        ("Hendra", "Baik Ratna! Tapi kamu harus hati-hati. Banyak sekali musuh yang akan mencoba memutus siaran kita!", None, chapter3_bg_battle),
+        ("Ratna", "Aku tidak takut!", None, chapter3_bg_battle),
+        ("Perwira Belanda", "Jangan biarkan siaran ini terdengar oleh rakyat Indonesia!", dutch_portrait, chapter3_bg_battle),
+        ("Narator", "Walaupun pasukan Belanda mencoba memutus siaran, Ratna dan teman-temannya tidak pantang menyerah dan tetap menyiarkannya ke seluruh rakyat Indonesia. Para pejuang yang sebelumnya pesimis kembali mendapatkan semangat.", None, chapter3_bg_battle),
+    ],
+    [
+        ("Ratna", "Masih banyak orang yang terluka, Hendra! Kita harus sisipkan info titik aman dan jalur medis di sela siaran!", None, chapter3_bg_radio),
+        ("Ratna", "Warga dan yang terluka harus tahu ke mana harus berlindung.", None, chapter3_bg_radio),
+        ("Hendra", "Kamu benar, Ratna. Kita harus utamakan para korban dulu.", None, chapter3_bg_radio),
+        ("Perwira Belanda", "Jangan biarkan siaran ini terdengar oleh rakyat Indonesia!", dutch_portrait, chapter3_bg_battle),
+        ("Narator", "Para pejuang yang terluka pun bisa dievakuasi berkat siaran Ratna dan teman-temannya. Rakyat tidak kehilangan semangat, dan Ratna terus menyuarakan kobaran semangat kepada mereka yang masih berjuang.", None, chapter3_bg_hope),
+    ],
+    [
+        ("Ratna", "Kita harus menyatukan seluruh rakyat Indonesia, Hendra! Kalau mereka terpecah belah, Indonesia bisa kalah!", None, chapter3_bg_radio),
+        ("Hendra", "Tapi itu tidak akan mudah. Belanda terus mencoba membelah kita!", None, chapter3_bg_radio),
+        ("Ratna", "Kita tidak boleh menyerah, Hendra! Kita panggil semua suara pemuda di kali, relawan di pos medis, sampai warga di gang-gang! Hari ini kita satu nama: Wira Nusa!", None, chapter3_bg_radio),
+        ("Hendra", "Kamu keren Ratna! Bukan cuma satu sudut kota yang bersuara, tapi seluruh nadi perjuangan!", None, chapter3_bg_radio),
+        ("Perwira Belanda", "Jangan biarkan siaran ini terdengar oleh rakyat Indonesia!", dutch_portrait, chapter3_bg_battle),
+        ("Narator", "Suara Ratna bergemuruh ke penghujung Nusantara, membangkitkan semangat rakyat yang berjuang dan membuat semua orang bersatu untuk mempertahankan kemerdekaan.", None, chapter3_bg_hope),
+        ("Ratna", "Kita berhasil, Hendra! Semua orang mulai bersatu!", None, chapter3_bg_hope),
+        ("Hendra", "Dengan begini Indonesia bisa bangkit lagi!", None, chapter3_bg_hope),
+    ],
+]
+ENDING_DIALOGS = {
+    "Gema": [
+        ("Narator", "GEMA MERDEKA WIRA NUSA", None, chapter3_bg_hope),
+        ("Narator", "Pertempuran 10 November tidak hanya dikenang karena dentuman senjata, melainkan karena persatuan luar biasa antara pejuang di garis depan, relawan yang merawat, dan suara yang menyatukan semua orang.", None, chapter3_bg_hope),
+        ("Narator", "Kota berdiri tegak dengan martabat dan semangat bersama.", None, chapter3_bg_hope),
+    ],
+    "Harapan": [
+        ("Narator", "FAJAR HARAPAN DI KOTA PAHLAWAN", None, chapter3_bg_hope),
+        ("Narator", "Di tengah reruntuhan dan asap pertempuran, nyawa-nyawa berhasil diselamatkan, luka terobati, dan keluarga saling menguatkan.", None, chapter3_bg_hope),
+        ("Narator", "Ketika senja berganti fajar, harapan tumbuh paling kuat, menjadi fondasi kehidupan baru yang damai dan saling menjaga.", None, chapter3_bg_hope),
+    ],
+    "Nyali": [
+        ("Narator", "BARA SATRIA SEPULUH NOVEMBER", None, chapter3_bg_battle),
+        ("Narator", "Dengan keberanian yang tak gentar, garis pertahanan dipertahankan hingga akhir.", None, chapter3_bg_battle),
+        ("Narator", "Kisah keteguhan hati di medan berat menjadi legenda abadi tentang pantang menyerah mempertahankan tanah air dan kehormatan.", None, chapter3_bg_battle),
+    ],
+}
 
 # State machine
 state = "TITLE"
@@ -530,6 +614,16 @@ after_branch = 0
 dialog_next = ""
 battle_after = ""
 battle_hp = 100
+signal_value = 100.0
+signal_answer = ""
+signal_question_i = 0
+signal_pause = 0
+signal_questions = []
+signal_feedback = ""
+pattern_round = 0
+pattern_sequence = []
+pattern_input = []
+pattern_feedback = ""
 choice_num = 1
 chapter_intro_title = ""
 chapter_intro_sub = ""
@@ -859,6 +953,32 @@ def draw_map():
 
 def draw_battle():
     canvas.fill(BLACK)
+    if battle_mode == "signal":
+        subtitle = "PERTAHANKAN SIARAN RADIO • HITUNG JAWABAN"
+        draw_header(f"BATTLE {battle_id}: JAGA SIARAN", subtitle)
+        panel(pygame.Rect(40, 100, 560, 300), BLACK, WHITE, 3)
+        canvas.blit(text(f"SOAL {min(signal_question_i+1,10)}/10", BIG, GOLD), (65, 125))
+        if signal_question_i < len(signal_questions):
+            q, answer = signal_questions[signal_question_i]
+            canvas.blit(text(q, BIG, WHITE), (80, 185))
+        canvas.blit(text("JAWABAN: " + (signal_answer or "_"), FONT, GREEN), (80, 245))
+        canvas.blit(text(signal_feedback, SMALL, GOLD), (80, 285))
+        canvas.blit(text("Ketik angka • ENTER untuk mengirim", SMALL, GRAY), (80, 325))
+        bar = pygame.Rect(80, 365, 470, 22)
+        panel(bar, (35, 35, 35), WHITE, 2)
+        pygame.draw.rect(canvas, (50, 210, 120), (bar.x+2,bar.y+2,int((bar.w-4)*signal_value/100),bar.h-4))
+        canvas.blit(text(f"SIGNAL {int(signal_value)}%", SMALL, GOLD), (80, 392))
+        return
+    if battle_mode == "pattern":
+        draw_header("BATTLE 7: GELOMBANG HARAPAN", "IKUTI POLA ARAH • 4 RONDE")
+        panel(pygame.Rect(70, 110, 500, 285), BLACK, WHITE, 3)
+        canvas.blit(text(f"RONDE {pattern_round+1}/4", BIG, GOLD), (100, 140))
+        shown = " ".join(pattern_key_label(k) for k in pattern_sequence)
+        canvas.blit(text("POLA: " + shown, BIG, WHITE), (100, 210))
+        canvas.blit(text("INPUT: " + " ".join(pattern_key_label(k) for k in pattern_input), FONT, GREEN), (100, 265))
+        canvas.blit(text(pattern_feedback, SMALL, GOLD), (100, 315))
+        canvas.blit(text("TEKAN TOMBOL PANAH SESUAI URUTAN", SMALL, GRAY), (100, 355))
+        return
     draw_header(f"BATTLE {battle_id}", "HINDARI PELURU • BERTAHAN")
     arena = pygame.Rect(90, 100, 460, 300)
     panel(arena, BLACK, WHITE, 4)
@@ -890,8 +1010,8 @@ def draw_battle():
 
 def begin_choice(which):
     global choice_context, choice_list, choice_i, state, choice_num
-    choice_context = "CHAPTER 1" if which == 1 else "CHAPTER 2"
-    choice_list = CHOICE1[:] if which == 1 else CHOICE2[:]
+    choice_context = {1: "CHAPTER 1", 2: "CHAPTER 2", 3: "CHAPTER 3"}.get(which, "CHAPTER")
+    choice_list = {1: CHOICE1, 2: CHOICE2, 3: CHOICE3}.get(which, CHOICE1)[:]
     choice_i = 0
     state = "CHOICE"
     choice_num = which
@@ -916,8 +1036,65 @@ def route_choice2(index):
     elif index == 1:
         set_dialog(BRANCH2[1][:6], "B2_BATTLE6")
     else:
-        set_dialog(BRANCH2[2], "DRAFT_MISSING")
+        set_dialog(BRANCH2[2][:4], "B2_BATTLE7")
 
+
+last_choice3 = "Gema"
+def route_choice3(index):
+    global values, last_choice3
+    last_choice3 = ["Nyali", "Harapan", "Gema"][index]
+    values[last_choice3] += 1
+    set_dialog(BRANCH3[index], f"C3_BATTLE{8+index}")
+
+def start_signal_battle(number, after):
+    global state, battle_id, battle_mode, battle_t, battle_after, signal_value, signal_answer, signal_question_i, signal_pause, signal_questions, signal_feedback
+    battle_id = number
+    battle_mode = "signal"
+    battle_t = 0
+    battle_after = after
+    signal_value = 100.0
+    signal_answer = ""
+    signal_question_i = 0
+    signal_pause = 0
+    signal_feedback = ""
+    signal_questions = make_math_questions(10)
+    state = "BATTLE"
+
+def make_math_questions(count):
+    qs=[]
+    for i in range(count):
+        level=i
+        if level < 2:
+            a,b=random.randint(10,45),random.randint(5,25); op=random.choice(["+","-"])
+        elif level < 4:
+            a,b=random.randint(3,12),random.randint(3,12); op="×"
+        elif level < 6:
+            b=random.randint(2,9); a=b*random.randint(3,12); op="÷"
+        elif level < 8:
+            b,c=random.randint(3,8),random.randint(2,5)
+            op=random.choice(["+×","-×"])
+            a=random.randint(8,25) if op=="+×" else b*c+random.randint(8,25)
+        else:
+            op=random.choice(["+","-"])
+            b=random.randint(5,25)
+            a=random.randint(20,60) if op=="+" else b+random.randint(20,60)
+        if op=="+": q=f"{a} + {b}"; ans=a+b
+        elif op=="-": q=f"{a} - {b}"; ans=a-b
+        elif op=="×": q=f"{a} × {b}"; ans=a*b
+        elif op=="÷": q=f"{a} ÷ {b}"; ans=a//b
+        elif op=="+×": q=f"{a} + {b} × {c}"; ans=a+b*c
+        else: q=f"{a} - {b} × {c}"; ans=a-b*c
+        qs.append((q,ans))
+    return qs
+
+def start_pattern_battle(after):
+    global state,battle_id,battle_mode,battle_after,pattern_round,pattern_sequence,pattern_input,pattern_feedback,battle_t
+    battle_id=7; battle_mode="pattern"; battle_after=after; battle_t=0; pattern_round=0; pattern_input=[]; pattern_feedback=""
+    pattern_sequence=[random.choice([pygame.K_UP,pygame.K_DOWN,pygame.K_LEFT,pygame.K_RIGHT]) for _ in range(3)]
+    state="BATTLE"
+
+def pattern_key_label(k):
+    return {pygame.K_UP:"↑",pygame.K_DOWN:"↓",pygame.K_LEFT:"←",pygame.K_RIGHT:"→"}.get(k,"?")
 
 def next_dialog():
     global dialog_i, dialog_page, dialog_char_idx, state
@@ -997,8 +1174,10 @@ while running:
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     if choice_context == "CHAPTER 1":
                         route_choice1(choice_i)
-                    else:
+                    elif choice_context == "CHAPTER 2":
                         route_choice2(choice_i)
+                    else:
+                        route_choice3(choice_i)
             elif state == "MAP":
                 if event.key == pygame.K_e and map_mode == "kentongan":
                     dx = map_player.centerx - map_obj.centerx
@@ -1018,13 +1197,51 @@ while running:
             elif state == "MAP_LOSE":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     start_map("medicine")
+            elif state == "BATTLE" and battle_mode == "signal":
+                if event.key in (pygame.K_BACKSPACE, pygame.K_DELETE):
+                    signal_answer = signal_answer[:-1]
+                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    if signal_answer.strip():
+                        correct = int(signal_answer) == signal_questions[signal_question_i][1]
+                        if correct:
+                            signal_pause = 95
+                            signal_feedback = "BENAR! Signal stabil sementara."
+                        else:
+                            signal_value = max(0, signal_value - 12)
+                            signal_feedback = "SALAH! Signal melemah lebih cepat."
+                        signal_question_i += 1
+                        signal_answer = ""
+                        if signal_question_i >= len(signal_questions):
+                            state = "BATTLE_WIN" if signal_value > 0 else "BATTLE_LOSE"
+                elif event.unicode.isdigit() and len(signal_answer) < 5:
+                    signal_answer += event.unicode
+            elif state == "BATTLE" and battle_mode == "pattern":
+                if event.key in (pygame.K_UP,pygame.K_DOWN,pygame.K_LEFT,pygame.K_RIGHT):
+                    pattern_input.append(event.key)
+                    if pattern_input == pattern_sequence[:len(pattern_input)]:
+                        pattern_feedback = "Bagus! Pola benar."
+                        if len(pattern_input) >= len(pattern_sequence):
+                            pattern_round += 1
+                            if pattern_round >= 4:
+                                state = "BATTLE_WIN"
+                            else:
+                                pattern_input=[]
+                                pattern_sequence=[random.choice([pygame.K_UP,pygame.K_DOWN,pygame.K_LEFT,pygame.K_RIGHT]) for _ in range(3+pattern_round)]
+                    else:
+                        pattern_feedback = "Pola salah, coba ulangi ronde ini!"
+                        pattern_input=[]
             elif state == "BATTLE_WIN":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     state = battle_after
             elif state == "BATTLE_LOSE":
                 if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                     battle_hp = 100
-                    start_battle(battle_id, battle_mode, battle_after)
+                    if battle_mode == "signal":
+                        start_signal_battle(battle_id, battle_after)
+                    elif battle_mode == "pattern":
+                        start_pattern_battle(battle_after)
+                    else:
+                        start_battle(battle_id, battle_mode, battle_after)
             elif state == "DRAFT_MISSING":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     state = "TITLE"
@@ -1044,8 +1261,10 @@ while running:
                         choice_i = i
                         if choice_context == "CHAPTER 1":
                             route_choice1(i)
-                        else:
+                        elif choice_context == "CHAPTER 2":
                             route_choice2(i)
+                        else:
+                            route_choice3(i)
                         break
 
     # Continuous map movement (WASD and arrow keys) with road-only collision.
@@ -1164,52 +1383,64 @@ while running:
 
     # state update
     if state == "BATTLE":
-        keys = pygame.key.get_pressed()
-        bdx = (1 if keys[pygame.K_d] or keys[pygame.K_RIGHT] else 0) - (1 if keys[pygame.K_a] or keys[pygame.K_LEFT] else 0)
-        bdy = (1 if keys[pygame.K_s] or keys[pygame.K_DOWN] else 0) - (1 if keys[pygame.K_w] or keys[pygame.K_UP] else 0)
-        if bdx and bdy:
-            bdx *= 0.7071
-            bdy *= 0.7071
-        battle_speed = 4.2
-        player.x += int(round(bdx * battle_speed))
-        player.y += int(round(bdy * battle_speed))
-        player.clamp_ip(pygame.Rect(95, 105, 450, 290))
-        battle_t += 1
-        if battle_t % 32 == 0:
-            count = 2 if battle_mode == "dodge" else 1
-            for _ in range(count):
-                hazards.append(pygame.Rect(random.randint(105, 530), 95, 7, 17))
-        if battle_mode in ("medicine", "rescue") and battle_t % 95 == 0 and objective_count < 3:
-            objective_items.append(pygame.Rect(random.randint(115, 515), random.randint(125, 365), 16, 16))
-        if battle_mode == "medicine":
-            if chaser.x < player.x:
-                chaser.x += 2
-            elif chaser.x > player.x:
-                chaser.x -= 2
-            if chaser.y < player.y:
-                chaser.y += 1
-            elif chaser.y > player.y:
-                chaser.y -= 1
-            if chaser.colliderect(player):
-                battle_hp = max(0, battle_hp - 1)
-                chaser.center = (random.randint(110, 530), random.randint(110, 180))
-        for item in objective_items[:]:
-            if item.colliderect(player):
-                objective_items.remove(item)
-                objective_count += 1
-        for h in hazards[:]:
-            h.y += 5
-            if h.colliderect(player):
-                hazards.remove(h)
-                battle_hp = max(0, battle_hp - 8)
-            elif h.y > 405:
-                hazards.remove(h)
-        if battle_mode in ("medicine", "rescue") and objective_count >= 3:
-            state = "BATTLE_WIN"
-        elif battle_hp <= 0:
-            state = "BATTLE_LOSE"
-        elif battle_t >= BATTLE_MAX_FRAMES:
-            state = "BATTLE_WIN" if battle_mode == "dodge" else "BATTLE_LOSE"
+        if battle_mode == "signal":
+            battle_t += 1
+            if signal_pause > 0:
+                signal_pause -= 1
+            else:
+                signal_value = max(0.0, signal_value - (0.045 if signal_feedback.startswith("SALAH") else 0.025))
+            if signal_value <= 0:
+                state = "BATTLE_LOSE"
+            # Avoid entering the movement-based battle update below for signal mode.
+        elif battle_mode == "pattern":
+            battle_t += 1
+        else:
+            keys = pygame.key.get_pressed()
+            bdx = (1 if keys[pygame.K_d] or keys[pygame.K_RIGHT] else 0) - (1 if keys[pygame.K_a] or keys[pygame.K_LEFT] else 0)
+            bdy = (1 if keys[pygame.K_s] or keys[pygame.K_DOWN] else 0) - (1 if keys[pygame.K_w] or keys[pygame.K_UP] else 0)
+            if bdx and bdy:
+                bdx *= 0.7071
+                bdy *= 0.7071
+            battle_speed = 4.2
+            player.x += int(round(bdx * battle_speed))
+            player.y += int(round(bdy * battle_speed))
+            player.clamp_ip(pygame.Rect(95, 105, 450, 290))
+            battle_t += 1
+            if battle_t % 32 == 0:
+                count = 2 if battle_mode == "dodge" else 1
+                for _ in range(count):
+                    hazards.append(pygame.Rect(random.randint(105, 530), 95, 7, 17))
+            if battle_mode in ("medicine", "rescue") and battle_t % 95 == 0 and objective_count < 3:
+                objective_items.append(pygame.Rect(random.randint(115, 515), random.randint(125, 365), 16, 16))
+            if battle_mode == "medicine":
+                if chaser.x < player.x:
+                    chaser.x += 2
+                elif chaser.x > player.x:
+                    chaser.x -= 2
+                if chaser.y < player.y:
+                    chaser.y += 1
+                elif chaser.y > player.y:
+                    chaser.y -= 1
+                if chaser.colliderect(player):
+                    battle_hp = max(0, battle_hp - 1)
+                    chaser.center = (random.randint(110, 530), random.randint(110, 180))
+            for item in objective_items[:]:
+                if item.colliderect(player):
+                    objective_items.remove(item)
+                    objective_count += 1
+            for h in hazards[:]:
+                h.y += 5
+                if h.colliderect(player):
+                    hazards.remove(h)
+                    battle_hp = max(0, battle_hp - 8)
+                elif h.y > 405:
+                    hazards.remove(h)
+            if battle_mode in ("medicine", "rescue") and objective_count >= 3:
+                state = "BATTLE_WIN"
+            elif battle_hp <= 0:
+                state = "BATTLE_LOSE"
+            elif battle_t >= BATTLE_MAX_FRAMES:
+                state = "BATTLE_WIN" if battle_mode == "dodge" else "BATTLE_LOSE"
 
     if state == "BATTLE_WIN":
         canvas.fill(BLACK)
@@ -1247,8 +1478,8 @@ while running:
     elif state == "DRAFT_MISSING":
         canvas.fill(BLACK)
         panel(pygame.Rect(35, 85, 570, 310), BLACK, WHITE, 3)
-        draw_wrapped("DRAFT BELUM MEMUAT LANJUTAN BAGIAN INI.", 60, 115, 520, BIG, GOLD)
-        draw_wrapped("Chapter 2 pilihan 3, Battle 7, Chapter 3, Battle 8-10, dan ending belum terdapat dalam dokumen yang diunggah. Game berhenti di sini agar tidak mengarang cerita.", 60, 190, 520, FONT)
+        draw_wrapped("BAGIAN CERITA BELUM TERSEDIA.", 60, 115, 520, BIG, GOLD)
+        draw_wrapped("State ini hanya menjadi fallback jika alur cerita belum terhubung. Chapter 2 dan Chapter 3 kini sudah dilanjutkan dari draft terbaru.", 60, 190, 520, FONT)
         draw_wrapped("ENTER untuk kembali ke title.", 60, 340, 520, SMALL, WHITE)
     elif state == "END":
         canvas.fill(BLACK)
@@ -1314,7 +1545,37 @@ while running:
     elif state == "B2_B6_POST":
         show_branch2_after_battle(1)
     elif state == "CH2_DONE":
-        state = "DRAFT_MISSING"
+        start_chapter_intro("CHAPTER 3", "SUARA YANG MENYATUKAN", "CH3_DIALOG")
+    elif state == "CH3_DIALOG":
+        set_dialog(CH3, "CHOICE3")
+    elif state == "CHOICE3":
+        begin_choice(3)
+    elif state == "B2_BATTLE7":
+        start_pattern_battle("B2_B7_POST")
+    elif state == "B2_B7_POST":
+        set_dialog(BRANCH2[2][4:], "CH2_DONE")
+    elif state == "C3_BATTLE8":
+        start_signal_battle(8, "C3_B8_POST")
+    elif state == "C3_BATTLE9":
+        start_signal_battle(9, "C3_B9_POST")
+    elif state == "C3_BATTLE10":
+        start_signal_battle(10, "C3_B10_POST")
+    elif state == "C3_B8_POST":
+        set_dialog(BRANCH3[0][4:], "C3_FINISH")
+    elif state == "C3_B9_POST":
+        set_dialog(BRANCH3[1][4:], "C3_FINISH")
+    elif state == "C3_B10_POST":
+        set_dialog(BRANCH3[2][5:], "C3_FINISH")
+    elif state == "C3_FINISH":
+        highest = max(values.values())
+        tied = [name for name, score in values.items() if score == highest]
+        if "Gema" in tied:
+            ending = "Gema"
+        elif len(tied) == 1:
+            ending = tied[0]
+        else:
+            ending = last_choice3 if last_choice3 in tied else "Harapan"
+        set_dialog(ENDING_DIALOGS[ending], "END")
     elif state == "END":
         pass
 #tes
