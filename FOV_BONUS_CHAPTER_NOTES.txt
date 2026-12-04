@@ -1,0 +1,13 @@
+REVISI FIELD OF VIEW - BONUS CHAPTER HOTEL YAMATO
+
+- Efek pandangan melingkar hanya aktif pada BONUS_MAZE.
+- Area labirin di luar radius 185 pixel dari Hariyono digelapkan.
+- Tepi lingkaran menggunakan gradasi alpha agar transisinya lembut.
+- Efek hanya diterapkan pada area dunia permainan; panel HUD tetap terlihat.
+- Kamera tetap mengikuti Hariyono. Lingkaran pandangan ikut bergerak bersama pemain.
+- Efek visual tidak mengubah walkable mask, collision, patroli/pengejaran perwira, atau battle.
+
+Untuk mengubah jangkauan pandangan, ubah pemanggilan:
+    gambar_pandangan_bonus(kamera_x, kamera_y, area, radius=185)
+
+Contoh: radius=150 membuat pandangan lebih sempit; radius=220 membuat pandangan lebih luas.

@@ -1,0 +1,24 @@
+BONUS CHAPTER: HOTEL YAMATO
+
+Cara membuka:
+1. Selesaikan ending utama Wira Nusa.
+2. Pada layar END, tekan ENTER untuk memulai Bonus Chapter.
+3. Ikuti dialog Hariyono dan Kusno Wibowo.
+4. Di labirin, gerakkan Hariyono dengan WASD atau tombol panah.
+5. Hindari lima penjaga Belanda. Jika tersentuh, Hariyono kembali ke titik awal.
+6. Capai tangga di kanan atas (area putih pada walkable mask).
+7. Lanjutkan dialog Ploegman dan selesaikan BATTLE 11.
+8. Setelah dialog penutup, tekan ENTER pada layar akhir untuk kembali ke judul.
+
+Aset bonus:
+- assets/Hotel Yamato Bonus Chapter Map.png
+- assets/Hotel Yamato Walkable Mask.png
+- assets/Hariyono Sprite Sheet.png
+
+Walkable mask:
+- Putih = area yang bisa dilewati.
+- Hitam = tembok / area yang tidak bisa dilewati.
+- Mask telah diubah ukurannya agar sama dengan map Hotel Yamato.
+
+Catatan:
+Bonus chapter ditambahkan sebagai alur setelah ending utama. Sistem chapter utama, pilihan, ending, dan battle yang sudah ada tetap digunakan.

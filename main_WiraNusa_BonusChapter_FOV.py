@@ -88,8 +88,6 @@ def ubah_layar_penuh():
     global layar, layar_penuh
     layar_penuh = not layar_penuh
     if layar_penuh:
-        # Use (0, 0) with FULLSCREEN first (most reliable across Windows/Linux/macOS in pygame 2),
-        # then fallback to desktop sizes if needed.
         try:
             layar = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         except Exception:
@@ -229,6 +227,11 @@ lembar_jepang = ambil_aset("Japanese Soldier Pixel Art Sprite Sheet.png")
 lembar_budi2 = ambil_aset("Pixel Soldier Budi Character Sheet (1).png")
 aset_yanto_custom = ambil_aset("yanto_sprite.png") or ambil_aset("yanto.png")
 
+# Aset Bonus Chapter Hotel Yamato
+latar_hotel_yamato = ambil_aset("Hotel Yamato Bonus Chapter Map.png")
+mask_hotel_yamato_asli = ambil_aset("Hotel Yamato Walkable Mask.png")
+lembar_hariyono = ambil_aset("Hariyono Sprite Sheet.png")
+
 
 def potong_transparan(surf, pad=2):
     """Trim transparent borders around a sprite without clipping any visible pixels."""
@@ -279,8 +282,6 @@ def ambil_portrait_yanto():
         if trimmed.get_width() > trimmed.get_height() * 1.6:
             return potong_sprite(trimmed, 0, 0, 4, 4, pad=2)
         return trimmed
-    # Pixel Soldier Budi Character Sheet (1).png is a 2x2 or 4x4 sheet depending on resolution;
-    # detect grid dimensions from aspect/opaque regions so Yanto is never half-cropped.
     if lembar_budi2 is not None:
         sw, sh = lembar_budi2.get_size()
         # Check if center vertical/horizontal lines are empty (2x2 layout) vs 4x4 layout
@@ -297,6 +298,7 @@ gambar_budi = [potong_sprite(lembar_budi, c, r, 4, 4) for r in range(4) for c in
 gambar_sari = [potong_sprite(ind_fighter_sheet, c, r, 4, 4) for r in range(4) for c in range(4)]
 gambar_belanda = [potong_sprite(lembar_belanda, c, r, 4, 4) for r in range(4) for c in range(4)]
 gambar_jepang = [potong_sprite(lembar_jepang, c, r, 4, 4) for r in range(4) for c in range(4)]
+gambar_hariyono = [potong_sprite(lembar_hariyono, c, r, 4, 4, pad=3) for r in range(4) for c in range(4)]
 
 
 def ambil_sprite(frames, index, size=(74, 98)):
@@ -317,6 +319,7 @@ portrait_budi = ambil_sprite(gambar_budi, 0, (118, 118))
 portrait_sari = ambil_sprite(gambar_sari, 0, (118, 118))
 portrait_belanda = ambil_sprite(gambar_belanda, 0, (118, 118))
 portrait_jepang = ambil_sprite(gambar_jepang, 0, (118, 118))
+portrait_hariyono = ambil_sprite(gambar_hariyono, 0, (118, 118)) if any(gambar_hariyono) else None
 portrait_yanto = None
 
 
@@ -410,7 +413,6 @@ def gambar_judul():
     kanvas.blit(bagian_bawah, (W // 2 - bagian_bawah.get_width() // 2, 365))
 
 
-# Story scenes, preserving the wording and order from the uploaded draft.
 PEMBUKA = [
     ("Narator", "Setelah Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945, rakyat di berbagai daerah menyambutnya dengan sukacita.", None, latar_intro_damai),
     ("Narator", "Namun, situasi politik dan keamanan belum stabil. Jepang yang telah kalah dalam Perang Dunia II masih berada di Indonesia sambil menunggu kedatangan Sekutu untuk melucuti senjata mereka.", None, latar_intro_konflik),
@@ -563,6 +565,34 @@ CABANG3 = [
         ("Hendra", "Dengan begini Indonesia bisa bangkit lagi!", None, latar_bab3_harapan),
     ],
 ]
+BONUS_DIALOG_PEMBUKA = [
+    ("Narator", "Tanggal 19 November 1945. Ketika matahari mulai menyingsing dan pagi berubah menjadi siang, rakyat Indonesia dikejutkan oleh pengibaran bendera Belanda di atap Hotel Yamato.", None, None),
+    ("Narator", "Rakyat Indonesia mencoba berunding dengan Ploegman, pemimpin IEV. Akan tetapi, perundingan itu gagal dan ketegangan semakin memuncak.", None, None),
+    ("Hariyono", "Kusno! Ayo cepat! Kita harus segera menuju atap Hotel Yamato!", portrait_hariyono),
+    ("Kusno Wibowo", "Oke, Yono! Tapi banyak sekali penjaga Belanda di dalam hotel ini!", None),
+    ("Hariyono", "Jangan takut, Kusno! Kita cari jalan menuju tangga atap. Tetap waspada!", portrait_hariyono),
+    ("Hariyono", "MERDEKA!", portrait_hariyono),
+    ("Kusno Wibowo", "MERDEKA!", None),
+    ("Narator", "Hariyono dan Kusno memasuki lorong-lorong Hotel Yamato. Lima penjaga Belanda berpatroli di antara ruangan dan persimpangan.", None, None),
+]
+BONUS_DIALOG_ATAP = [
+    ("Narator", "Setelah melewati lorong-lorong hotel, Hariyono dan Kusno akhirnya tiba di dekat tangga menuju atap.", None, None),
+    ("Kusno Wibowo", "Yono! Tangga ke atap ada di depan kita!", None),
+    ("Hariyono", "Ayo! Kita hentikan pengibaran bendera itu!", portrait_hariyono),
+    ("Narator", "Di hadapan mereka, Ploegman menghadang langkah kedua pemuda tersebut.", None, None),
+]
+BONUS_DIALOG_PLOEGMAN = [
+    ("Ploegman", "Kami tidak akan pernah mengakui kedaulatan Indonesia!", portrait_belanda),
+    ("Hariyono", "Kami tidak akan membiarkan hal itu! Kemerdekaan Indonesia bukan untuk ditawar!", portrait_hariyono),
+    ("Ploegman", "Kalau begitu, hadapi aku!", portrait_belanda),
+]
+BONUS_DIALOG_SELESAI = [
+    ("Narator", "Pertarungan berakhir. Perlawanan di Hotel Yamato menjadi salah satu lambang keberanian rakyat Surabaya dalam mempertahankan kemerdekaan.", None, None),
+    ("Kusno Wibowo", "Yono, bendera itu harus segera kita turunkan!", None),
+    ("Hariyono", "Benar, Kusno. Kita tidak boleh membiarkan merah putih terus diinjak-injak.", portrait_hariyono),
+    ("Narator", "Dengan tekad yang kuat, mereka bergerak menuju atap. Peristiwa Hotel Yamato akan terus dikenang sebagai simbol keberanian dan harga diri bangsa.", None, None),
+]
+
 DIALOG_AKHIR = {
     "Gema": [
         ("Narator", "GEMA MERDEKA WIRA NUSA", None, latar_akhir_gema),
@@ -581,7 +611,6 @@ DIALOG_AKHIR = {
     ],
 }
 
-# State machine
 keadaan = "TITLE"
 daftar_dialog = []
 indeks_dialog = 0
@@ -699,7 +728,6 @@ def gambar_intro_bab():
     t = waktu_intro_bab
     jumlah_total = DURASI_INTRO_BAB
 
-    # Fade in (0..35), hold, fade out (total-35..total)
     if t < 35:
         alpha = int(255 * (t / 35.0))
     elif t > jumlah_total - 35:
@@ -707,11 +735,9 @@ def gambar_intro_bab():
     else:
         alpha = 255
 
-    # Animasi ketik (typewriter) untuk judul Chapter
     huruf_sudah_tampil = min(len(judul_intro_bab), max(1, t // 4))
     shown_title = judul_intro_bab[:huruf_sudah_tampil]
 
-    # Sedikit efek gerak naik halus di awal
     y_offset = max(0, int((1.0 - min(1.0, t / 30.0)) * 12))
 
     permukaan_judul = buat_teks(shown_title, JUDUL, EMAS).convert_alpha()
@@ -783,7 +809,6 @@ def tampilan_pilihan():
     kanvas.fill(HITAM)
     gambar_header("PILIHAN", konteks_pilihan)
 
-    # Note placed ABOVE the story options, outside the option boxes
     kotak_catatan = pygame.Rect(40, 74, 560, 32)
     panel(kotak_catatan, (24, 18, 10), JINGGA, 2)
     teks_catatan = buat_teks("setiap pilihan akan menentukan ending!", KECIL, JINGGA)
@@ -797,7 +822,6 @@ def tampilan_pilihan():
     kanvas.blit(buat_teks("UP/DOWN  •  ENTER", KECIL, ABU), (20, 444))
 
 
-# Misi peta: the player can only walk inside the white road mask.
 MAP_W, MAP_H = (dunia_peta.get_size() if dunia_peta else (1536, 858))
 gambar_mask_jalan = ambil_aset("walkable_mask.png")
 mask_jalan = pygame.transform.scale(gambar_mask_jalan, (MAP_W, MAP_H)) if gambar_mask_jalan else None
@@ -828,6 +852,232 @@ posisi_pengejar_y = 0.0
 waktu_pengejar_terhenti = 0
 patroli_perwira = []
 gambar_kentongan = ambil_aset("kentongan_object.png")
+
+# Data Bonus Chapter: labirin Hotel Yamato
+# Pengaturan mudah diubah:
+UKURAN_SPRITE_BONUS = (36, 48)  # Ukuran tampilan Hariyono dan perwira di labirin
+KECEPATAN_KEJAR_PERWIRA = 2.4   # Kecepatan perwira saat mengejar Hariyono
+BONUS_W, BONUS_H = latar_hotel_yamato.get_size() if latar_hotel_yamato else (1678, 937)
+if mask_hotel_yamato_asli:
+    mask_hotel_yamato = pygame.transform.scale(mask_hotel_yamato_asli, (BONUS_W, BONUS_H))
+else:
+    mask_hotel_yamato = None
+pemain_bonus = pygame.Rect(0, 0, 16, 12)
+spawn_bonus = (int(BONUS_W * 0.055), int(BONUS_H * 0.90))
+tujuan_bonus = (int(BONUS_W * 0.93), int(BONUS_H * 0.15))
+kamera_bonus = (0, 0)
+arah_bonus = 0
+animasi_bonus = 0
+penjaga_bonus = []
+pesan_bonus = "Cari jalan menuju tangga atap. Hindari lima penjaga Belanda!"
+bonus_battle_aktif = False
+bonus_sudah_selesai = False
+
+
+def bonus_titik_bisa_dilewati(x, y):
+    if mask_hotel_yamato is None:
+        return 0 <= x < BONUS_W and 0 <= y < BONUS_H
+    ix, iy = int(x), int(y)
+    if ix < 0 or iy < 0 or ix >= BONUS_W or iy >= BONUS_H:
+        return False
+    warna = mask_hotel_yamato.get_at((ix, iy))
+    return warna.r > 180 and warna.g > 180 and warna.b > 180
+
+
+def bonus_posisi_aman(rect):
+    y = rect.bottom - 2
+    return all(bonus_titik_bisa_dilewati(x, y) for x in (rect.left + 3, rect.centerx, rect.right - 3))
+
+
+def bonus_titik_putih_terdekat(titik, radius=180):
+    tx, ty = titik
+    for jarak in range(0, radius + 1, 4):
+        for dx in range(-jarak, jarak + 1, 4):
+            for dy in (-jarak, jarak):
+                x, y = tx + dx, ty + dy
+                r = pygame.Rect(0, 0, pemain_bonus.w, pemain_bonus.h)
+                r.center = (x, y)
+                if bonus_posisi_aman(r):
+                    return (x, y)
+        for dy in range(-jarak + 4, jarak, 4):
+            for dx in (-jarak, jarak):
+                x, y = tx + dx, ty + dy
+                r = pygame.Rect(0, 0, pemain_bonus.w, pemain_bonus.h)
+                r.center = (x, y)
+                if bonus_posisi_aman(r):
+                    return (x, y)
+    return (tx, ty)
+
+
+def bonus_titik_acak(jauh_dari=None, jarak_min=0):
+    for _ in range(5000):
+        x = random.randint(8, BONUS_W - 8)
+        y = random.randint(8, BONUS_H - 8)
+        r = pygame.Rect(0, 0, 16, 12)
+        r.center = (x, y)
+        if not bonus_posisi_aman(r):
+            continue
+        if jauh_dari is not None and math.hypot(x - jauh_dari[0], y - jauh_dari[1]) < jarak_min:
+            continue
+        return (x, y)
+    return bonus_titik_putih_terdekat((BONUS_W // 2, BONUS_H // 2), max(BONUS_W, BONUS_H))
+
+
+def mulai_bonus_labirin():
+    global keadaan, pemain_bonus, spawn_bonus, tujuan_bonus, penjaga_bonus, pesan_bonus, arah_bonus, animasi_bonus
+    spawn_bonus = bonus_titik_putih_terdekat((int(BONUS_W * 0.055), int(BONUS_H * 0.90)), 260)
+    tujuan_bonus = bonus_titik_putih_terdekat((int(BONUS_W * 0.93), int(BONUS_H * 0.15)), 260)
+    pemain_bonus.center = spawn_bonus
+    penjaga_bonus = []
+    for i in range(5):
+        pos = bonus_titik_acak(jauh_dari=spawn_bonus, jarak_min=170 + i * 15)
+        kotak = pygame.Rect(0, 0, 16, 12)
+        kotak.center = (int(pos[0]), int(pos[1]))
+        penjaga_bonus.append({"kotak": kotak, "x": float(kotak.centerx), "y": float(kotak.centery),
+                              "target": bonus_titik_acak(jauh_dari=pos, jarak_min=90),
+                              "waktu": random.randint(100, 220), "arah": random.randrange(4),
+                              "kecepatan": random.uniform(0.65, 1.0)})
+    pesan_bonus = "Cari tangga di ujung kanan atas. Hindari lima penjaga!"
+    arah_bonus = 0
+    animasi_bonus = 0
+    keadaan = "BONUS_MAZE"
+
+
+def gambar_pandangan_bonus(kamera_x, kamera_y, area, radius=185):
+    """Gelapkan area labirin di luar lingkaran pandangan Hariyono.
+
+    Overlay hanya diterapkan pada area dunia permainan, bukan panel HUD.
+    Bagian tengah dibuat transparan dengan gradasi lembut ke tepi.
+    """
+    lapisan_gelap = pygame.Surface((W, area.h), pygame.SRCALPHA)
+    lapisan_gelap.fill((0, 0, 0, 248))
+
+    pusat_x = int(pemain_bonus.centerx - kamera_x)
+    pusat_y = int(pemain_bonus.centery - kamera_y)
+
+    # Alpha makin kecil saat mendekati pusat pandangan.
+    # Menggambar dari lingkaran besar ke kecil menghasilkan tepi bergradasi.
+    langkah_gradasi = 4
+    for r in range(radius, -1, -langkah_gradasi):
+        perbandingan = r / max(1, radius)
+        alpha = int(248 * (perbandingan ** 2.2))
+        pygame.draw.circle(lapisan_gelap, (0, 0, 0, alpha),
+                           (pusat_x, pusat_y), r)
+
+    kanvas.blit(lapisan_gelap, (0, area.y))
+
+
+def gambar_bonus_labirin():
+    global kamera_bonus
+    kanvas.fill(HITAM)
+    area = pygame.Rect(0, 42, W, H - 84)
+    kamera_x = max(0, min(BONUS_W - W, pemain_bonus.centerx - W // 2))
+    kamera_y = max(0, min(BONUS_H - area.h, pemain_bonus.centery - area.h // 2))
+    kamera_bonus = (kamera_x, kamera_y)
+    if latar_hotel_yamato:
+        kanvas.blit(latar_hotel_yamato, (area.x - kamera_x, area.y - kamera_y))
+    else:
+        kanvas.fill((25, 12, 10), area)
+    # Penanda tangga tujuan dibuat halus agar pemain tahu arah akhir.
+    gx, gy = tujuan_bonus
+    pygame.draw.circle(kanvas, (245, 190, 90), (gx - kamera_x, gy - kamera_y + area.y), 8, 2)
+    for penjaga in penjaga_bonus:
+        kotak = penjaga["kotak"]
+        frame = penjaga["arah"] * 4 + ((animasi_bonus // 9) % 4)
+        sprite = ambil_sprite(gambar_belanda, frame, UKURAN_SPRITE_BONUS)
+        kanvas.blit(sprite, (kotak.centerx - kamera_x - sprite.get_width() // 2,
+                             kotak.bottom - kamera_y + area.y - sprite.get_height()))
+    frame = arah_bonus * 4 + ((animasi_bonus // 8) % 4)
+    sprite_hariyono = ambil_sprite(gambar_hariyono, frame, UKURAN_SPRITE_BONUS)
+    kanvas.blit(sprite_hariyono, (pemain_bonus.centerx - kamera_x - sprite_hariyono.get_width() // 2,
+                                  pemain_bonus.bottom - kamera_y + area.y - sprite_hariyono.get_height()))
+
+    # Efek batas pandangan: hanya area di sekitar Hariyono yang terlihat.
+    # Diletakkan setelah menggambar map/karakter, tetapi sebelum HUD.
+    gambar_pandangan_bonus(kamera_x, kamera_y, area, radius=185)
+
+    panel(pygame.Rect(8, 7, 624, 31), (12, 8, 8), (190, 105, 65), 2)
+    kanvas.blit(buat_teks("BONUS CHAPTER: HOTEL YAMATO", KECIL, EMAS), (18, 16))
+    panel(pygame.Rect(8, 405, 624, 67), (12, 8, 8), (190, 105, 65), 2)
+    kanvas.blit(buat_teks(pesan_bonus, KECIL, PUTIH), (18, 418))
+    kanvas.blit(buat_teks("WASD / PANAH: BERGERAK  •  CARI TANGGA ATAP", KECIL, ABU), (18, 446))
+
+
+def perbarui_bonus_labirin():
+    global arah_bonus, animasi_bonus, pesan_bonus, keadaan
+    keys = pygame.key.get_pressed()
+    dx = (1 if keys[pygame.K_d] or keys[pygame.K_RIGHT] else 0) - (1 if keys[pygame.K_a] or keys[pygame.K_LEFT] else 0)
+    dy = (1 if keys[pygame.K_s] or keys[pygame.K_DOWN] else 0) - (1 if keys[pygame.K_w] or keys[pygame.K_UP] else 0)
+    if dx and dy:
+        dx *= 0.7071
+        dy *= 0.7071
+    if dx or dy:
+        animasi_bonus += 1
+        arah_bonus = 1 if dx > 0 else 3 if dx < 0 else 0 if dy > 0 else 2
+        langkah = 2.5
+        uji = pemain_bonus.copy(); uji.x += int(round(dx * langkah))
+        if bonus_posisi_aman(uji): pemain_bonus.x = uji.x
+        uji = pemain_bonus.copy(); uji.y += int(round(dy * langkah))
+        if bonus_posisi_aman(uji): pemain_bonus.y = uji.y
+    else:
+        animasi_bonus = 0
+    for penjaga in penjaga_bonus:
+        penjaga["waktu"] -= 1
+        # Perwira mulai mengejar Hariyono jika jaraknya cukup dekat.
+        jarak_ke_pemain = math.hypot(
+            pemain_bonus.centerx - penjaga["x"],
+            pemain_bonus.centery - penjaga["y"]
+        )
+        radius_kejar = 185
+        sedang_mengejar = jarak_ke_pemain <= radius_kejar
+
+        if sedang_mengejar:
+            tx, ty = pemain_bonus.center
+            kecepatan = KECEPATAN_KEJAR_PERWIRA
+        else:
+            tx, ty = penjaga["target"]
+            kecepatan = penjaga["kecepatan"]
+            vx_acak, vy_acak = tx - penjaga["x"], ty - penjaga["y"]
+            jarak_acak = math.hypot(vx_acak, vy_acak)
+            if jarak_acak < 10 or penjaga["waktu"] <= 0:
+                penjaga["target"] = bonus_titik_acak((penjaga["x"], penjaga["y"]), 75)
+                penjaga["waktu"] = random.randint(100, 220)
+                tx, ty = penjaga["target"]
+
+        vx, vy = tx - penjaga["x"], ty - penjaga["y"]
+        jarak = math.hypot(vx, vy)
+        if jarak > 0.1:
+            vx = vx / jarak * kecepatan
+            vy = vy / jarak * kecepatan
+            # Cek sumbu satu per satu agar perwira tidak menembus dinding.
+            uji = penjaga["kotak"].copy()
+            uji.x = int(round(penjaga["x"] + vx))
+            if bonus_posisi_aman(uji):
+                penjaga["x"] += vx
+                penjaga["kotak"].x = uji.x
+            else:
+                # Jika jalur langsung terhalang, cari titik patroli baru.
+                if sedang_mengejar:
+                    penjaga["target"] = bonus_titik_acak((penjaga["x"], penjaga["y"]), 20)
+                    penjaga["waktu"] = 30
+            uji = penjaga["kotak"].copy()
+            uji.y = int(round(penjaga["y"] + vy))
+            if bonus_posisi_aman(uji):
+                penjaga["y"] += vy
+                penjaga["kotak"].y = uji.y
+            else:
+                if sedang_mengejar:
+                    penjaga["target"] = bonus_titik_acak((penjaga["x"], penjaga["y"]), 20)
+                    penjaga["waktu"] = 30
+            penjaga["arah"] = 1 if abs(vx) > abs(vy) and vx > 0 else 3 if abs(vx) > abs(vy) else 0 if vy > 0 else 2
+
+        if penjaga["kotak"].colliderect(pemain_bonus):
+            pemain_bonus.center = spawn_bonus
+            pesan_bonus = "Hariyono tertangkap perwira! Kembali ke titik awal labirin."
+            break
+    if math.hypot(pemain_bonus.centerx - tujuan_bonus[0], pemain_bonus.centery - tujuan_bonus[1]) < 24:
+        atur_dialog(BONUS_DIALOG_ATAP, "BONUS_PLOEGMAN")
+
 
 
 def cek_jalan_bisa_dilewati(x, y):
@@ -1041,8 +1291,11 @@ def gambar_battle():
     if mode_battle == "medicine":
         musuh = ambil_sprite(gambar_belanda, 4, (34, 42))
         tempel_tengah(musuh, pengejar.centerx, pengejar.centery)
+    elif bonus_battle_aktif:
+        musuh = ambil_sprite(gambar_belanda, 4, (34, 42))
+        tempel_tengah(musuh, W // 2, 125)
 
-    gambar_karakter = gambar_sari if mode_battle == "medicine" else gambar_budi
+    gambar_karakter = gambar_hariyono if bonus_battle_aktif else (gambar_sari if mode_battle == "medicine" else gambar_budi)
     char_sprite = ambil_sprite(gambar_karakter, 0, (26, 30))
     tempel_tengah(char_sprite, pemain.centerx, pemain.centery)
 
@@ -1241,6 +1494,9 @@ while program_berjalan:
                         keadaan = "B2_B5_POST"
                 if event.key == pygame.K_ESCAPE:
                     pesan_peta = "Misi harus diselesaikan untuk melanjutkan cerita."
+            elif keadaan == "BONUS_MAZE":
+                if event.key == pygame.K_ESCAPE:
+                    pesan_bonus = "Selesaikan labirin untuk melanjutkan bonus chapter."
             elif keadaan == "MAP_LOSE":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     mulai_peta("medicine")
@@ -1294,7 +1550,10 @@ while program_berjalan:
                     keadaan = "TITLE"
             elif keadaan == "END":
                 if event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    keadaan = "TITLE"
+                    if not bonus_sudah_selesai:
+                        mulai_intro_bab("BONUS CHAPTER", "HOTEL YAMATO • SURABAYA, 1945", "BONUS_DIALOG")
+                    else:
+                        keadaan = "TITLE"
         elif event.type == pygame.MOUSEBUTTONDOWN:
             vpos = ubah_ke_koordinat_virtual(event.pos)
             if keadaan == "DIALOG":
@@ -1314,7 +1573,9 @@ while program_berjalan:
                             jalur_pilihan3(i)
                         break
 
-    # Continuous map movement (WASD and arrow keys) with road-only collision.
+    if keadaan == "BONUS_MAZE":
+        perbarui_bonus_labirin()
+
     if keadaan == "MAP":
         keys = pygame.key.get_pressed()
         dx = (1 if keys[pygame.K_d] or keys[pygame.K_RIGHT] else 0) - (1 if keys[pygame.K_a] or keys[pygame.K_LEFT] else 0)
@@ -1420,7 +1681,6 @@ while program_berjalan:
                 nilai_sinyal = max(0.0, nilai_sinyal - (0.045 if umpan_balik_sinyal.startswith("SALAH") else 0.025))
             if nilai_sinyal <= 0:
                 keadaan = "BATTLE_LOSE"
-            # Avoid entering the movement-based battle update below for signal mode.
         elif mode_battle == "pattern":
             waktu_battle += 1
         else:
@@ -1502,6 +1762,8 @@ while program_berjalan:
         tampilan_pilihan()
     elif keadaan == "MAP":
         gambar_peta()
+    elif keadaan == "BONUS_MAZE":
+        gambar_bonus_labirin()
     elif keadaan == "BATTLE":
         gambar_battle()
     elif keadaan == "DRAFT_MISSING":
@@ -1512,17 +1774,36 @@ while program_berjalan:
         gambar_teks_terbungkus("ENTER untuk kembali ke title.", 60, 340, 520, KECIL, PUTIH)
     elif keadaan == "END":
         kanvas.fill(HITAM)
-        gambar_teks_terbungkus("TERIMA KASIH TELAH BERMAIN WIRA NUSA", 90, 200, 460, BESAR, EMAS)
+        gambar_teks_terbungkus("TERIMA KASIH TELAH BERMAIN WIRA NUSA", 90, 170, 460, BESAR, EMAS)
+        if not bonus_sudah_selesai:
+            gambar_teks_terbungkus("ENTER — MAINKAN BONUS CHAPTER HOTEL YAMATO", 90, 260, 460, KECIL, PUTIH)
+        else:
+            gambar_teks_terbungkus("ENTER — KEMBALI KE JUDUL", 90, 260, 460, KECIL, PUTIH)
 
-    # Present virtual canvas to screen (supports resizable & fullscreen)
     layar.fill(HITAM)
     vx, vy, vw, vh = ambil_area_tampilan()
     kanvas_skala = pygame.transform.scale(kanvas, (vw, vh)) if (vw, vh) != (W, H) else kanvas
     layar.blit(kanvas_skala, (vx, vy))
     pygame.display.flip()
 
-    # state transitions after dialogs
-    if keadaan == "CH1_START":
+    if keadaan == "BONUS_DIALOG":
+        atur_dialog(BONUS_DIALOG_PEMBUKA, "BONUS_MAZE_START")
+    elif keadaan == "BONUS_MAZE_START":
+        mulai_bonus_labirin()
+    elif keadaan == "BONUS_PLOEGMAN":
+        atur_dialog(BONUS_DIALOG_PLOEGMAN, "BONUS_BATTLE11")
+    elif keadaan == "BONUS_BATTLE11":
+        bonus_battle_aktif = True
+        nyawa_battle = 100
+        mulai_battle(11, "dodge", "BONUS_BATTLE_POST")
+    elif keadaan == "BONUS_BATTLE_POST":
+        bonus_battle_aktif = False
+        atur_dialog(BONUS_DIALOG_SELESAI, "BONUS_DONE")
+    elif keadaan == "BONUS_DONE":
+        bonus_sudah_selesai = True
+        bonus_battle_aktif = False
+        keadaan = "END"
+    elif keadaan == "CH1_START":
         mulai_intro_bab("CHAPTER 1", "BARA DI JEMBATAN MERAH", "CH1_DIALOG")
     elif keadaan == "CH1_DIALOG":
         atur_dialog(BAB1, "B1_PRE")
