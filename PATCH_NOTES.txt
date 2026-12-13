@@ -1,7 +1,0 @@
-CATATAN REVISI WIRA NUSA
-
-- Nama variabel dan fungsi buatan diterjemahkan ke Bahasa Indonesia.
-- Nama bawaan Python dan fungsi Pygame tidak diubah.
-- Background ending A, B, dan C memakai gambar revisi terbaru.
-- File aset lama untuk background ending yang tidak digunakan sudah dihapus dari paket.
-- Syntax Python diperiksa setelah perubahan nama.
