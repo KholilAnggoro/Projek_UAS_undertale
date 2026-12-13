@@ -509,6 +509,7 @@ def perbarui_battle():
             mx = W // 2 + int(math.sin(waktu_battle * 0.04) * 95)
             daftar_peluru.append(pygame.Rect(mx - 3, 155, 7, 17))
             daftar_peluru.append(pygame.Rect(random.randint(155, 485), 170, 7, 17))
+            daftar_peluru.append(pygame.Rect(random.randint(155, 485), 170, 7, 17))
         for peluru in daftar_peluru[:]:
             peluru.y += 4
             if peluru.colliderect(pemain_battle) and pemain_sedang_gerak:
