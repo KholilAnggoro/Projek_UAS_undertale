@@ -260,7 +260,7 @@ nomor_battle = 0
 mode_battle = "dodge"
 waktu_battle = 0
 state_setelah_battle = ""
-nyawa = 100
+nyawa = 3
 mode_bonus_aktif = False
 pemain_sedang_gerak = False
 pemain_battle = pygame.Rect(W // 2 - 10, 385, 20, 22)
@@ -461,7 +461,7 @@ def mulai_battle(nomor, mode="dodge", state_berikutnya="BATTLE_WIN", bonus=False
     waktu_battle = 0
     state_setelah_battle = state_berikutnya
     mode_bonus_aktif = bonus
-    nyawa = 100
+    nyawa = 3
     pemain_sedang_gerak = False
     daftar_peluru = []
     barang_battle = []
@@ -505,7 +505,7 @@ def perbarui_battle():
 
     if mode_bonus_aktif:
         pemain_battle.clamp_ip(pygame.Rect(145, 180, 350, 215))
-        if waktu_battle % 28 == 0:
+        if waktu_battle % 18 == 0:
             mx = W // 2 + int(math.sin(waktu_battle * 0.04) * 95)
             daftar_peluru.append(pygame.Rect(mx - 3, 155, 7, 17))
             daftar_peluru.append(pygame.Rect(random.randint(155, 485), 170, 7, 17))
@@ -513,7 +513,7 @@ def perbarui_battle():
             peluru.y += 4
             if peluru.colliderect(pemain_battle) and pemain_sedang_gerak:
                 daftar_peluru.remove(peluru)
-                nyawa = max(0, nyawa - 8)
+                nyawa = max(0, nyawa - 1)
             elif peluru.y > 400:
                 daftar_peluru.remove(peluru)
         if nyawa <= 0:
@@ -521,8 +521,8 @@ def perbarui_battle():
         return "BATTLE_WIN" if waktu_battle >= 1200 else "BATTLE"
 
     pemain_battle.clamp_ip(pygame.Rect(95, 105, 450, 290))
-    if waktu_battle % 32 == 0:
-        jumlah_tembak = 2 if mode_battle == "dodge" else 1
+    if waktu_battle % 20 == 0:
+        jumlah_tembak = 4 if mode_battle == "dodge" else 2
         for _ in range(jumlah_tembak):
             daftar_peluru.append(pygame.Rect(random.randint(105, 530), 95, 7, 17))
 
@@ -551,7 +551,7 @@ def perbarui_battle():
         peluru.y += 5
         if peluru.colliderect(pemain_battle):
             daftar_peluru.remove(peluru)
-            nyawa = max(0, nyawa - 8)
+            nyawa = max(0, nyawa - 1)
         elif peluru.y > 405:
             daftar_peluru.remove(peluru)
 
@@ -985,9 +985,9 @@ def gambar_battle():
         sheet_mc = SHEET_SARI if mode_battle == "medicine" else SHEET_BUDI
         tempel_tengah(muat_sprite(sheet_mc, 0, (26, 30)), pemain_battle.centerx, pemain_battle.centery)
 
-    kanvas.blit(buat_teks("HP", KECIL), (100, 415))
+    kanvas.blit(buat_teks(f"HP: {nyawa}/3", KECIL), (62, 415))
     gambar_kotak(pygame.Rect(130, 414, 160, 12), (40, 40, 40), PUTIH, 1)
-    pygame.draw.rect(kanvas, (220, 70, 70), (131, 415, max(0, int(nyawa * 1.58)), 10))
+    pygame.draw.rect(kanvas, (220, 70, 70), (131, 415, max(0, int(nyawa / 3 * 1.58)), 10))
     petunjuk = "WASD / ARROW KEYS"
     kanvas.blit(buat_teks(petunjuk, KECIL), (305 if mode_bonus_aktif else 320, 415))
     kanvas.blit(buat_teks(f"TIME {max(0, (1200 - waktu_battle + 59) // 60)}s", KECIL, EMAS), (490, 78))
