@@ -160,7 +160,7 @@ CABANG3 = [
 ]
 
 BONUS_PEMBUKA = [
-    ("Narator", "Tanggal 19 November 1945. Ketika matahari mulai menyingsing dan pagi berubah menjadi siang, rakyat Indonesia dikejutkan oleh pengibaran bendera Belanda di atap Hotel Yamato.", "bonus_hotel_yamato_awal.jpg"),
+    ("Narator", "Tanggal 19 September 1945. Ketika matahari mulai menyingsing dan pagi berubah menjadi siang, rakyat Indonesia dikejutkan oleh pengibaran bendera Belanda di atap Hotel Yamato.", "bonus_hotel_yamato_awal.jpg"),
     ("Narator", "Rakyat Indonesia mencoba berunding dengan Ploegman, pemimpin IEV. Akan tetapi, perundingan itu gagal dan ketegangan semakin memuncak.", "bonus_hotel_yamato_awal.jpg"),
     ("Hariyono", "Kusno! Ayo cepat! Kita harus segera menuju atap Hotel Yamato!"),
     ("Kusno Wibowo", "Oke, Yono! Tapi banyak sekali penjaga Belanda di dalam hotel ini!"),
